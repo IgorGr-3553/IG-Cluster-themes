@@ -1,0 +1,18 @@
+node_modules/
+.DS_Store
+
+# builds: native/*/build/, the app's packages, release.js output
+native/*/build/
+tools/gpu-bench/build/
+tools/vk-trial/build/
+*.tgz
+release/out/
+release/published/
+
+# reverse engineering: results hold BMW/Cinemo-derived data
+re/out/
+tools/vk-trial/car-logs/
+__pycache__/
+
+# Downloaded build kits and repair ZIPs (not project source)
+/IG_Cluster_*.zip

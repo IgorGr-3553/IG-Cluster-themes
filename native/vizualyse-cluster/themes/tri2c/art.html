@@ -1,0 +1,309 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Yousaf Khan
+     tri2c "Three-dial 2 · Comfort": the three-dial Comfort mockup as a design
+     (DESIGNS.md), on Sport's layout fitted to the car's panel
+     (themes/tri2/design.html): the rev ring 1.16x and quiet, the speed first
+     in it with the set speed, the limit sign and the gear; charge / eco /
+     power on the left; the map panel (the theme's map slot) and the next turn
+     on the right; range-first columns from 170 to 590; the clock / outside
+     and the odometer heading the side dials in the top band. Archivo: SIL OFL 1.1, ../tri2/fonts/OFL.txt.
+     Build (after tri2): node tools/design_build.js themes/tri2c -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="theme-id" content="tri2c">
+<meta name="theme-title" content="Three-dial 2 · Comfort">
+<meta name="theme-family" content="tri2">
+<meta name="theme-mode" content="comfort">
+<meta name="theme-ship" content="true">
+<meta name="theme-bottom" content="720">
+<meta name="ig-factory-strip" content="646">
+<meta name="safe-top" content="8">
+
+<meta name="let:vRpm" content="smooth(rpm, 12)">
+<meta name="let:vEng" content="smooth(engineHp, 8)">
+<meta name="let:vEle" content="0">
+<meta name="let:tot" content="max(0, vEng) + vEle">
+<script type="application/json" id="theme-params">
+{ "tachMax": 8000, "red": 7200,
+  "power": { "lo": -60, "hi": 240, "eco": 100, "a0": -135, "a1": 135, "start": -81.5, "span": 359 },
+  "pwTint": [-0.301, 0.09, 0.122, 10],
+  "tempFrom": 40, "tempTo": 160, "oilHot": 120, "coolHot": 110,
+  "colX": { "fuel": 138, "batt": 208, "oil": 1686, "cool": 1766 }, "navX": 1472,
+  "lay": { "storeVal": { "x": 86, "w": 180, "font": "f26w560" }, "storeUnit": { "x": 86, "w": 180, "font": "f17w460" },
+           "storeSub": { "x": 86, "w": 180, "font": "f17w460" },
+           "tempVal": { "x": 1640, "w": 200, "font": "f26w560" }, "tempSub": { "x": 1640, "w": 200, "font": "f17w460" },
+           "etaA": { "x": 1317, "w": 310, "font": "f17w460" }, "etaB": { "x": 1317, "w": 310, "font": "f17w460" },
+           "tyresA": { "x": 1317, "w": 310, "font": "f17w460" }, "tyresB": { "x": 1317, "w": 310, "font": "f17w460" } } }
+</script>
+
+<style>
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; src: url(../tri2/fonts/Archivo-latin.woff2) format("woff2"); }
+@font-face { font-family: "ArchivoGear"; font-weight: 600; src: url(../tri2/fonts/Archivo-gear.woff2) format("woff2"); }
+@font-face { font-family: "ArchivoNum"; font-weight: 560; src: url(../tri2/fonts/Archivo-num.woff2) format("woff2"); }
+@font-face { font-family: "ArchivoVal"; font-weight: 560; src: url(../tri2/fonts/Archivo-val.woff2) format("woff2"); }
+@font-face { font-family: "ArchivoSmall"; font-weight: 460; src: url(../tri2/fonts/Archivo-small.woff2) format("woff2"); }
+@font-face { font-family: "ArchivoTc"; font-weight: 600; src: url(../tri2/fonts/Archivo-tc.woff2) format("woff2"); }
+@font-face { font-family: "ArchivoSign"; font-weight: 700; src: url(../tri2/fonts/Archivo-sign.woff2) format("woff2"); }
+:root {
+  --z0: rgb(1, 2, 2); --z1: rgb(5, 9, 11); --z2: rgb(13, 20, 23); --z3: rgb(27, 35, 39); --z4: rgb(44, 52, 56);
+  --z5: rgb(68, 76, 80); --z6: rgb(99, 106, 110); --z7: rgb(134, 142, 145); --z8: rgb(172, 178, 181);
+  --z9: rgb(210, 215, 217); --z10: rgb(244, 247, 249);
+  --electric: rgb(57, 212, 228); --signal: rgb(243, 66, 53); --caution: rgb(252, 181, 66); --eco: rgb(114, 214, 152);
+  --sign-ink: rgb(13, 19, 23); --tach-dim: rgb(2, 6, 9); --pw-dim: rgb(2, 4, 5); --face-mid: rgb(5, 11, 14);
+}
+html, body { margin: 0; background: #000; }
+svg { display: block; }
+svg text { font-family: "Archivo"; font-variant-numeric: tabular-nums lining-nums; fill: var(--z9); }
+.lbl { font-size: 15px; font-weight: 500; font-stretch: 78%; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--z7); }
+.unit { font-size: 18px; font-weight: 450; font-stretch: 90%; fill: var(--z7); }
+.tick-num { font-size: 25px; font-weight: 480; font-stretch: 100%; fill: var(--z7); }
+.gearD { font-size: 50px; font-weight: 560; font-stretch: 104%; fill: var(--z10); }
+.mode { font-size: 21px; font-weight: 700; font-stretch: 125%; letter-spacing: 0.24em; fill: var(--z8); }
+.meta { font-size: 17px; font-weight: 450; font-stretch: 96%; fill: var(--z7); }
+.row-lbl { font-size: 16px; font-weight: 450; font-stretch: 90%; fill: var(--z8); }
+.zone { font-size: 14px; font-weight: 600; font-stretch: 80%; letter-spacing: .1em; text-transform: uppercase; fill: var(--z7); }
+.map-cap { font-size: 13px; font-weight: 500; font-stretch: 85%; letter-spacing: .14em; text-transform: uppercase; fill: var(--z7); }
+.icon { fill: none; stroke: var(--z7); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.f-speed { font-family: "ArchivoGear"; font-size: 178px; font-weight: 600; fill: var(--z10); }
+.f-num { font-family: "ArchivoNum"; font-weight: 560; fill: var(--z9); }
+.f-v32 { font-family: "ArchivoVal"; font-size: 34px; font-weight: 560; fill: var(--z10); }
+.f-val { font-family: "ArchivoVal"; font-size: 26px; font-weight: 560; fill: var(--z10); }
+.f-small { font-family: "ArchivoSmall"; font-size: 17px; font-weight: 460; fill: var(--z7); }
+.f-zone { font-family: "ArchivoTc"; font-size: 14px; font-weight: 600; letter-spacing: 1.4px; fill: var(--z10); }
+.f-sign { font-family: "ArchivoSign"; font-size: 27px; font-weight: 700; fill: var(--sign-ink); }
+</style>
+<style data-design-build>[data-gauge]:not([data-keep]), [data-gauge]:not([data-keep]) *,
+[data-text], [data-text] *,
+[data-leds], [data-leds] *,
+[data-rect], [data-rect] *,
+[data-guide], [data-guide] *,
+[data-sprite], [data-sprite] * { visibility: hidden !important; }</style>
+<!-- generated by tools/design_build.js from design.html: edit the design, not this -->
+</head>
+<body>
+<svg id="cluster" width="1920" height="720" viewBox="0 0 1920 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="face" cx="50%" cy="46%" r="55%">
+      <stop offset="0" stop-color="oklch(0.165 0.014 228)"/>
+      <stop offset="0.75" stop-color="oklch(0.115 0.010 228)"/>
+      <stop offset="1" stop-color="oklch(0.085 0.007 228)"/>
+    </radialGradient>
+    <radialGradient id="faceSm" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="oklch(0.145 0.012 228)"/>
+      <stop offset="1" stop-color="oklch(0.090 0.007 228)"/>
+    </radialGradient>
+    <pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="16" stroke="#3a6" stroke-width="3"/>
+    </pattern>
+  </defs>
+
+  <rect data-guide x="0" y="0" width="1920" height="8" fill="url(#hatch)" opacity="0.5"/>
+  <!-- guides: the car's warning lights, the gear window and the corners the glass cuts (DESIGNS.md) -->
+  <g data-guide fill="#f0f" opacity="0.25">
+    <rect x="0" y="200" width="120" height="270"/><rect x="560" y="660" width="340" height="60"/>
+    <rect x="1790" y="200" width="130" height="100"/><rect x="1356" y="640" width="116" height="80"/>
+    <path d="M0 0H325L0 190Z"/><path d="M1650 0H1920V200Z"/>
+  </g>
+
+  <!-- ============ the columns: range first; temperatures quiet ============ -->
+  <g id="cols"></g>
+  <path d="M138 590 L138 170" fill="none" stroke="var(--z9)" stroke-width="18" data-gauge="fuel" data-art="off"
+        data-value="clamp(fuelPct / 100)"/>
+  <path d="M1686 590 L1686 170" fill="none" stroke="var(--z7)" stroke-width="18" data-gauge="oil" data-reuse="fuel" data-art="off"
+        data-value="clamp((oilC - P.tempFrom) / (P.tempTo - P.tempFrom))"/>
+  <path d="M1766 590 L1766 170" fill="none" stroke="var(--z7)" stroke-width="18" data-gauge="cool" data-reuse="fuel" data-art="off"
+        data-value="clamp((coolantC - P.tempFrom) / (P.tempTo - P.tempFrom))"/>
+  <!-- "315 mi": the figure and its small unit centred together under each column (logic.extra.js) -->
+  <text class="f-val" x="86" y="611" data-text="storeVal" data-text-expr="''" data-width="180" data-glyphs="0123456789 -">315</text>
+  <text class="f-small" x="86" y="611" data-text="storeUnit" data-text-expr="''" data-width="180" data-glyphs=" mik/hL10bar.">km</text>
+  <text class="f-small" x="86" y="638" data-text="storeSub" data-text-expr="''" data-width="180" data-glyphs="0123456789 %-">61 %</text>
+  <text class="f-val" x="1640" y="611" style="fill:var(--z8)" data-text="tempVal" data-text-expr="''" data-width="200" data-glyphs="0123456789 °C-">100°C  97°C</text>
+  <text class="f-small" x="1640" y="638" data-text="tempSub" data-text-expr="''" data-width="200" data-glyphs="NormalWingHt -k/hL10b.">Warming  Normal</text>
+
+  <!-- ============ left dial: charge / eco / power (moved 28 left and 90 down, under the clock) ============ -->
+  <g id="power" transform="translate(-28 90)">
+    <circle cx="476" cy="342" r="184" fill="url(#faceSm)"/>
+    <g id="pArt"></g>
+    <!-- the engine's share grey, the electric share teal (tinted over the art), regen teal below zero; dimmed past the total, a needle at it -->
+    <path id="pwPath" fill="none" stroke="none" data-gauge="pwTint" data-maxd="16"
+          data-band="0 0" data-band-color="'transparent'" data-glow="127 0 1" data-glow-color="'transparent'" data-look="1 0 1"/>
+    <path id="pwPath2" fill="none" stroke="none" data-gauge="pwDim" data-reuse="pwTint" data-art="off" data-maxd="16"
+          data-band="-12 12" data-band-color="alpha(var(--pw-dim), 0.9)" data-needle="-16 14 3"
+          data-needle-color="when(ok(engineHp), C.z10, 'transparent')"/>
+    <text class="f-zone" x="476" y="238" text-anchor="middle" data-text="zoneOn" data-show="ok(tot)"
+          data-text-expr="when(tot &lt; -2, 'COAST', when(tot &lt;= P.power.eco, 'ECO', 'POWER'))"
+          data-color="when(tot &lt; -2, C.electric, when(tot &lt;= P.power.eco, C.eco, C.z10))"
+          data-dx="when(tot &lt; -2, -150, when(tot &lt;= P.power.eco, 0, 150))"
+          data-dy="when(tot &lt; -2 || tot > P.power.eco, 262, 0)">COAST</text>
+    <text class="f-num" x="476" y="340" text-anchor="middle" style="font-size:54px" data-text="mpg" data-rate="10"
+          data-text-expr="when(avgL100 > 0, fmt(avgL100, 1), '--')">152.3</text>
+    <text class="unit" x="476" y="368" text-anchor="middle">L/100 average</text>
+    <text class="row-lbl" x="394" y="446">Trip</text>
+    <text class="f-val" x="562" y="447" text-anchor="end" data-text="trip" data-rate="10"
+          data-text-expr="when(ok(tripKm), fmt((tripKm), 1) + ' km', '--')">999.9 km</text>
+  </g>
+
+  <!-- ============ centre dial: speed first, revs as the quiet ring (1.16x, centre 960 360) ============ -->
+  <g id="tach" transform="matrix(1.16 0 0 1.16 -153.6 -25.12)">
+    <circle cx="960" cy="332" r="282" fill="url(#face)"/>
+    <g id="tArt"></g>
+    <path id="tachPath" fill="none" stroke="none" data-gauge="tach" data-art="off" data-maxd="27"
+          data-band="-18.4 18.4" data-band-color="alpha(var(--tach-dim), 0.9)" data-from="1"
+          data-needle="-23.8 23.8 3.24" data-needle-color="when(ok(rpm), C.z9, 'transparent')"
+          data-value="when(ok(rpm), vRpm / P.tachMax, 0)"/>
+    <text class="meta" x="960" y="174" text-anchor="middle" font-size="14">×1000 rpm</text>
+    <text class="lbl" x="923.4" y="226">Set</text>
+    <text class="f-v32" x="959.7" y="226" style="font-size:29.3103px" data-text="setV" data-rate="10"
+          data-text-expr="when(ok(cruiseKmh), fmt((cruiseKmh)), '--')"
+          data-color="when(ok(cruiseKmh), C.eco, C.z6)">100</text>
+    <text class="f-speed" x="960" y="394" text-anchor="middle" data-text="speed"
+          data-text-expr="fmt(smooth((kmh), 10))"
+          data-color="when(round((kmh)) > round((limitKmh)) + 2, C.signal, C.z10)">188</text>
+    <text class="unit" x="858" y="424" text-anchor="middle">km/h</text>
+    <!-- the speed limit sign (a plain ring sign) and the gear: D, then the gear or EV -->
+    <circle cx="916" cy="476" r="24" fill="var(--z10)" stroke="var(--signal)" stroke-width="6"/>
+    <text class="f-sign" x="916" y="485.5" text-anchor="middle" data-text="limit" data-rate="10"
+          data-text-expr="fmt((limitKmh))">70</text>
+    <text class="gearD" x="966" y="494">D</text>
+    <rect x="962" y="454" width="46" height="44" fill="var(--face-mid)" data-rect="gmMask" data-show="gearMode !== 'D'"/>
+    <text class="f-v32" x="1009.1" y="494" style="font-size:29.3103px" data-text="gearN" data-glyphs="EVNPR"
+          data-text-expr="when(/^[PRN]$/.test(gearMode), gearMode, when(gear === 0, 'N', fmt(gear)))"
+          data-color="when(rpm === 0, C.electric, C.z8)">N</text>
+  </g>
+
+  <!-- the top band beside the rev ring: clock · outside over the left dial, the odometer over the map -->
+  <text class="f-val" x="448" y="160" text-anchor="middle" style="fill:var(--z9)" data-text="metaA" data-rate="10" data-glyphs="−"
+        data-text-expr="when(ok(clock), clock, '--') + ' · ' + (outsideC &lt;= -0.5 ? '−' : '') + fmt(abs(outsideC)) + ' °C'">18:05 · −12 °C</text>
+  <text class="f-val" x="1472" y="160" text-anchor="middle" style="fill:var(--z9)" data-text="metaB" data-rate="10"
+        data-text-expr="when(ok(odoKm), String(floor((odoKm))).replace(/\B(?=(\d{3})+(?!\d))/g, ','), '--') + ' km'">114,652 km</text>
+
+  <!-- ============ right dial: the car's map, and the next turn (moved 28 right and 90 down, under the odometer) ============ -->
+  <g id="nav" transform="translate(28 90)">
+    <circle cx="1444" cy="342" r="184" fill="url(#faceSm)"/>
+    <g id="rArt"></g>
+    <!-- the map panel: the theme's map slot (the car's map is drawn here by a later map integration) -->
+    <rect x="1304" y="218" width="280" height="154" rx="36" style="fill:var(--z2);stroke:var(--z4);stroke-width:1"/>
+<g id="igTyres" fill="none" stroke="#e5e9f1" stroke-width="1.6" stroke-linejoin="round">
+  <text x="1444" y="240" text-anchor="middle" style="font-size:17px;fill:#e5e9f1;stroke:none;letter-spacing:0">TYRES · bar / °C</text>
+  <g transform="translate(1422 249) scale(0.44 0.54)" stroke-width="2.5">
+    <rect x="1" y="27" width="13" height="43" rx="4" fill="#68717d"/><rect x="86" y="27" width="13" height="43" rx="4" fill="#68717d"/>
+    <rect x="1" y="132" width="13" height="43" rx="4" fill="#68717d"/><rect x="86" y="132" width="13" height="43" rx="4" fill="#68717d"/>
+    <path d="M32 4 Q50 -1 68 4 Q84 9 84 31 L87 60 L87 170 Q87 192 70 197 Q50 201 30 197 Q13 192 13 170 L13 60 L16 31 Q16 9 32 4Z" fill="#121821"/>
+    <path d="M24 59 Q50 47 76 59 L72 82 Q50 76 28 82Z M28 135 Q50 141 72 135 L77 157 Q50 169 23 157Z" fill="#293340"/>
+    <path d="M28 82 V135 M72 82 V135 M26 17 Q50 10 74 17 M25 182 Q50 190 75 182"/>
+  </g>
+  <text class="f-small" x="1362" y="281.64" text-anchor="middle" style="fill:#e5e9f1;stroke:none" data-text="igTyreFL" data-rate="10" data-width="94" data-glyphs="0123456789.-/" data-null="--/--" data-text-expr="(tyres &amp;&amp; tyres[0] &amp;&amp; ok(tyres[0].bar) &amp;&amp; tyres[0].bar &gt;= 0 &amp;&amp; tyres[0].bar &lt; 9.95 ? fmt(tyres[0].bar, 1) : &#x27;--&#x27;) + &#x27;/&#x27; + (tyres &amp;&amp; tyres[0] &amp;&amp; ok(tyres[0].c) &amp;&amp; tyres[0].c &gt;= -99 &amp;&amp; tyres[0].c &lt;= 199 ? fmt(tyres[0].c) : &#x27;--&#x27;)">2.4/35</text>
+  <text class="f-small" x="1526" y="281.64" text-anchor="middle" style="fill:#e5e9f1;stroke:none" data-text="igTyreFR" data-rate="10" data-width="94" data-glyphs="0123456789.-/" data-null="--/--" data-text-expr="(tyres &amp;&amp; tyres[1] &amp;&amp; ok(tyres[1].bar) &amp;&amp; tyres[1].bar &gt;= 0 &amp;&amp; tyres[1].bar &lt; 9.95 ? fmt(tyres[1].bar, 1) : &#x27;--&#x27;) + &#x27;/&#x27; + (tyres &amp;&amp; tyres[1] &amp;&amp; ok(tyres[1].c) &amp;&amp; tyres[1].c &gt;= -99 &amp;&amp; tyres[1].c &lt;= 199 ? fmt(tyres[1].c) : &#x27;--&#x27;)">2.5/36</text>
+  <text class="f-small" x="1362" y="339.42" text-anchor="middle" style="fill:#e5e9f1;stroke:none" data-text="igTyreRL" data-rate="10" data-width="94" data-glyphs="0123456789.-/" data-null="--/--" data-text-expr="(tyres &amp;&amp; tyres[2] &amp;&amp; ok(tyres[2].bar) &amp;&amp; tyres[2].bar &gt;= 0 &amp;&amp; tyres[2].bar &lt; 9.95 ? fmt(tyres[2].bar, 1) : &#x27;--&#x27;) + &#x27;/&#x27; + (tyres &amp;&amp; tyres[2] &amp;&amp; ok(tyres[2].c) &amp;&amp; tyres[2].c &gt;= -99 &amp;&amp; tyres[2].c &lt;= 199 ? fmt(tyres[2].c) : &#x27;--&#x27;)">2.6/37</text>
+  <text class="f-small" x="1526" y="339.42" text-anchor="middle" style="fill:#e5e9f1;stroke:none" data-text="igTyreRR" data-rate="10" data-width="94" data-glyphs="0123456789.-/" data-null="--/--" data-text-expr="(tyres &amp;&amp; tyres[3] &amp;&amp; ok(tyres[3].bar) &amp;&amp; tyres[3].bar &gt;= 0 &amp;&amp; tyres[3].bar &lt; 9.95 ? fmt(tyres[3].bar, 1) : &#x27;--&#x27;) + &#x27;/&#x27; + (tyres &amp;&amp; tyres[3] &amp;&amp; ok(tyres[3].c) &amp;&amp; tyres[3].c &gt;= -99 &amp;&amp; tyres[3].c &lt;= 199 ? fmt(tyres[3].c) : &#x27;--&#x27;)">2.7/38</text>
+</g>
+    
+    
+    <!-- the next turn's arrow (right; a left turn is its mirror image in place) -->
+    <path d="M1352 436 L1352 414 A9 9 0 0 1 1361 405 L1382 405 L1371 394 L1382 405 L1371 416" fill="none" stroke="var(--z10)" stroke-width="4.5"
+          data-gauge="arrow" data-art="off" data-ends data-value="1" data-show="turnDir === 'left' || turnDir === 'right'"/>
+    <text class="f-v32" x="1402" y="417" data-text="navDist" data-rate="10"
+          data-text-expr="when(!ok(turnM), '--', when(turnM / 1000 >= 0.5, fmt(turnM / 1000, 1) + ' km', fmt(max(50, round(turnM * 1, 50))) + ' m'))">10.0 km</text>
+    <text class="f-small" x="1402" y="442" style="fill:var(--z8)" data-text="road" data-rate="10"
+          data-text-expr="when(road, String(road).slice(0, 16), '--')">A34 Oxford Road</text>
+  </g>
+  <!-- arrival and the four pressures: each line in two layers (16 glyphs a layer), centred together -->
+  <text class="f-small" x="1317" y="566" style="fill:var(--z8)" data-text="etaA" data-text-expr="''" data-width="310" data-glyphs="Arive0123456789:- ">Arrive 18:41</text>
+  <text class="f-small" x="1317" y="566" style="fill:var(--z8)" data-text="etaB" data-text-expr="''" data-width="310" data-glyphs="0123456789 ·mi-k/hLbar.">· 26 km</text>
+  <text class="f-small" x="1317" y="592" data-text="tyresA" data-text-expr="''" data-width="310" data-glyphs="Tyres0123456789 ·-">Tyres 35 · 35</text>
+  <text class="f-small" x="1317" y="592" data-text="tyresB" data-text-expr="''" data-width="310" data-glyphs="0123456789 ·psi-km/hLbar.">· 38 · 38 bar</text>
+</svg>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent, text) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function $(id) { return document.getElementById(id); }
+  function rad(d) { return d * Math.PI / 180; }
+  function pt(cx, cy, r, a) { return [cx + r * Math.sin(rad(a)), cy - r * Math.cos(rad(a))]; }
+  function arc(cx, cy, r, a0, a1) {
+    var p0 = pt(cx, cy, r, a0), p1 = pt(cx, cy, r, a1);
+    return 'M' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + 'A' + r + ' ' + r + ' 0 ' + (Math.abs(a1 - a0) > 180 ? 1 : 0) + ' ' + (a1 > a0 ? 1 : 0) + ' ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2);
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function css(v) { return 'var(--' + v + ')'; }
+
+  /* ---------- centre dial: Sport's rev ring, quietened ---------- */
+  var T = { cx: 960, cy: 332, a0: -135, a1: 135, max: 8000, red: 7200 };
+  function revA(r) { return T.a0 + (T.a1 - T.a0) * clamp(r, 0, T.max) / T.max; }
+  var tg = $('tArt');
+  for (var r = 232; r <= 264; r += 4) el('path', { d: arc(T.cx, T.cy, r, T.a0, T.a1), fill: 'none', stroke: css('z8'), 'stroke-width': 1.4 }, tg);
+  el('path', { d: arc(T.cx, T.cy, 272, revA(T.red), revA(T.max)), fill: 'none', stroke: css('signal'), 'stroke-width': 4 }, tg);
+  for (var v = 0; v <= T.max; v += 250) {
+    var a = revA(v), major = v % 1000 === 0, half = v % 500 === 0, far = v > 4000;
+    var q0 = pt(T.cx, T.cy, major ? 266 : half ? 268 : 270, a), q1 = pt(T.cx, T.cy, 276, a);
+    el('line', { x1: q0[0], y1: q0[1], x2: q1[0], y2: q1[1], stroke: v >= T.red ? css('signal') : major ? css(far ? 'z6' : 'z8') : css(far ? 'z4' : 'z5'),
+      'stroke-width': major ? 2.5 : 1.5 }, tg);
+    if (major) {
+      var tp = pt(T.cx, T.cy, 206, a);
+      el('text', { x: tp[0], y: tp[1] + 9, 'text-anchor': 'middle', 'class': 'tick-num',
+        style: v >= T.max ? 'fill:var(--signal)' : far ? 'fill:var(--z6)' : '' }, tg, String(v / 1000));
+    }
+  }
+  el('path', { d: arc(T.cx, T.cy, 282, T.a0 - 8, T.a1 + 8), fill: 'none', stroke: css('z6'), 'stroke-width': 2.5, 'stroke-linecap': 'round' }, tg);
+  $('tachPath').setAttribute('d', arc(T.cx, T.cy, 248, T.a0, T.a1));
+
+  /* ---------- left dial: charge / eco / power, -60..240 hp, eco to 100 ---------- */
+  var P = { cx: 476, cy: 342, a0: -135, a1: 135, lo: -60, hi: 240, eco: 100 };
+  function pA(hp) { return P.a0 + (P.a1 - P.a0) * (clamp(hp, P.lo, P.hi) - P.lo) / (P.hi - P.lo); }
+  var P0 = pA(0), pg = $('pArt');
+  for (var r2 = 144; r2 <= 164; r2 += 4) {
+    el('path', { d: arc(P.cx, P.cy, r2, P0, P.a1), fill: 'none', stroke: css('z8'), 'stroke-width': 1.4 }, pg);
+    el('path', { d: arc(P.cx, P.cy, r2, P.a0, P0), fill: 'none', stroke: css('electric'), 'stroke-width': 1.6 }, pg);
+  }
+  el('path', { d: arc(P.cx, P.cy, 137, P0 + 2.5, pA(P.eco)), fill: 'none', stroke: css('eco'), 'stroke-width': 2.5, 'stroke-linecap': 'round' }, pg);
+  for (var w = P.lo; w <= P.hi; w += 20) {
+    var b = pA(w), maj = w % 60 === 0, zero = w === 0;
+    var s0 = pt(P.cx, P.cy, zero ? 132 : maj ? 168 : 171, b), s1 = pt(P.cx, P.cy, 176, b);
+    el('line', { x1: s0[0], y1: s0[1], x2: s1[0], y2: s1[1], stroke: zero ? css('z10') : w < 0 ? css('electric') : maj ? css('z8') : css('z5'),
+      'stroke-width': zero ? 2.5 : maj ? 2.2 : 1.3 }, pg);
+  }
+  el('path', { d: arc(P.cx, P.cy, 184, P.a0 - 6, P.a1 + 6), fill: 'none', stroke: css('z7'), 'stroke-width': 2.5, 'stroke-linecap': 'round' }, pg);
+  [['Eco', 476, 238], ['Coast', 326, 500], ['Power', 626, 500]].forEach(function (z) {
+    el('text', { x: z[1], y: z[2], 'text-anchor': 'middle', 'class': 'zone' }, pg, z[0]);
+  });
+  /* the whole circle counter-clockwise from just short of zero (the zero tick stays out of the field) */
+  var st = P0 - 0.5, e0 = pt(P.cx, P.cy, 154, st), e1 = pt(P.cx, P.cy, 154, st - 359);
+  var pd = 'M' + e0[0].toFixed(3) + ' ' + e0[1].toFixed(3) + 'A154 154 0 1 0 ' + e1[0].toFixed(3) + ' ' + e1[1].toFixed(3);
+  $('pwPath').setAttribute('d', pd);
+  $('pwPath2').setAttribute('d', pd);
+
+  /* ---------- right dial: the rim ---------- */
+  el('path', { d: arc(1444, 342, 184, -141, 141), fill: 'none', stroke: css('z7'), 'stroke-width': 2.5, 'stroke-linecap': 'round' }, $('rArt'));
+
+  /* ---------- the columns (Sport's geometry) ---------- */
+  var cg = $('cols'), TOP = 170, BOT = 590, H = BOT - TOP;
+  function cell(x, marks, label, icon) {
+    el('rect', { x: x - 13, y: TOP - 4, width: 26, height: H + 8, rx: 4, fill: 'none', stroke: css('z5'), 'stroke-width': 1.5 }, cg);
+    marks.forEach(function (m) {
+      var yy = BOT - H * m.at;
+      el('line', { x1: x + 17, y1: yy, x2: x + 23, y2: yy, stroke: m.c || css('z5'), 'stroke-width': 1.5 }, cg);
+    });
+    el('text', { x: x, y: 692, 'text-anchor': 'middle', 'class': 'lbl' }, cg, label);
+    var ig = el('g', { 'class': 'icon', transform: 'translate(' + (x + icon[0]) + ' ' + (icon[1] + TOP - 200) + ')' }, cg);
+    ig.innerHTML = icon[2];
+  }
+  var quarter = [{ at: 0.25 }, { at: 0.5 }, { at: 0.75 }];
+  function tN(c) { return (c - 40) / 120; }
+  var tempMarks = [{ at: tN(80) }, { at: tN(120), c: css('caution') }, { at: tN(140), c: css('signal') }];
+  cell(138, [{ at: 0.12, c: css('caution') }].concat(quarter), 'Fuel', [-11, 160, '<path d="M2 20V3.5A1.5 1.5 0 0 1 3.5 2h8A1.5 1.5 0 0 1 13 3.5V20M0 20h15M4.5 6.5h6M13 9h2.2a1.3 1.3 0 0 1 1.3 1.3v6a1.5 1.5 0 0 0 3 0V7l-3-3"/>']);
+  cell(1686, tempMarks, 'Oil', [-10, 163, '<path d="M1 7h4l2-2h5l7 4-6 7H5l-2-4H1zM9 5V2M7 2h4M21 12.5c0 1.2-.8 2-1.5 2s-1.5-.8-1.5-2 1.5-3 1.5-3 1.5 1.8 1.5 3z"/>']);
+  cell(1766, tempMarks, 'Coolant', [-10, 160, '<path d="M8 3.5a2 2 0 0 1 4 0v9.2a3.8 3.8 0 1 1-4 0zM10 8v7M14 6h3M14 9.5h3M0 21c2-1.4 3.5-1.4 5 0s3 1.4 5 0 3-1.4 5 0 3 1.4 5 0"/>']);
+})();
+</script>
+<style>@font-face{font-family:IGDash;src:url(../fonts/BarlowSemiCondensed-600.woff2);font-weight:600}</style><div style="position:fixed;z-index:90;top:443px;left:910px;width:72px;font:600 22px/32px IGDash,sans-serif;letter-spacing:0.6px;text-align:right;color:#c3d0db;white-space:nowrap">0–100</div><div style="position:fixed;z-index:90;top:443px;left:1061px;width:34px;font:600 22px/32px IGDash,sans-serif;letter-spacing:0.6px;text-align:left;color:#c3d0db;white-space:nowrap">s</div><div style="position:fixed;z-index:90;top:464px;left:355px;width:72px;font:600 22px/32px IGDash,sans-serif;letter-spacing:0.6px;text-align:right;color:#c3d0db;white-space:nowrap">BOOST</div><div style="position:fixed;z-index:90;top:464px;left:506px;width:34px;font:600 22px/32px IGDash,sans-serif;letter-spacing:0.6px;text-align:left;color:#c3d0db;white-space:nowrap">bar</div>
+</body>
+</html>

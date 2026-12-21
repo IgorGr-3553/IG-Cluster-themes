@@ -1,0 +1,43 @@
+name: IG Cluster - validate and publish
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed:
+        description: 'I reviewed all rebuilt previews; experimental parked test only'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  release:
+    if: ${{ inputs.reviewed && github.repository == 'IgorGr-3553/IG-Cluster-themes' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate committed metric output
+        run: |
+          set -euo pipefail
+          node platform/platform.js sync
+          node native/vizualyse-cluster/test/shader_lint.js
+          node apps/vizualyse_cluster/tools/test_page.js
+          node tools/ig_build_gate.js
+          for t in themes_test metric_test factory_strip_test diesel_test scale260_test diesel_boost_test switch_test tool_test picker_test; do
+            docker run --rm -v "$PWD:/repo:ro" -w /repo node:8.16.2-alpine node "native/vizualyse-cluster/test/$t.js"
+          done
+          git diff --exit-code
+      - name: Publish two verified components and catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MGU_PUBLISH: github:IgorGr-3553/IG-Cluster-themes
+          MGU_PUBLISH_VISIBILITY: public
+        run: node release/release.js publish vizualyse-cluster vizualyse_cluster
