@@ -1,0 +1,332 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Yousaf Khan
+     perf1c "Performance 1 · Comfort": the perf1 family's calm theme, the
+     comfort/perf-fable mockup as a design (DESIGNS.md), re-laid out for the
+     car's panel as measured (DESIGNS.md, "The car's panel") on the Sport
+     theme's grid: the same two dials (round, the same size) at (420, 448)
+     and (1500, 448), clear of the warning lights and the cut corners, in
+     Calm, the rev
+     counter dimmed, a white needle; the speed limit and cruise in the
+     speedometer (a pointer outside the scale for the set speed); D and the
+     gear, an EV light while the engine is off; guidance (turn arrow,
+     distance, road) in the top row, at the panel's top edge; the range
+     split over the drive meter, above the dials; economy, HV battery and
+     arrival; the map area between the dials; fuel, trip, coolant and tyres
+     with their sub-lines under the dials, in the bottom strip (the gear's
+     plate and the bottom-left lights left plain).
+     Several readings in one font and baseline share a text layer ("rows",
+     laid out by logic.extra.js). Archivo (OFL), from the Sport theme's
+     folder. Build after perf1: node tools/design_build.js themes/perf1c -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="theme-id" content="perf1c">
+<meta name="theme-title" content="Performance 1 · Comfort">
+<meta name="theme-family" content="perf1">
+<meta name="theme-mode" content="comfort">
+<meta name="theme-ship" content="true">
+<meta name="theme-bottom" content="720">
+<meta name="ig-factory-strip" content="646">
+<meta name="safe-top" content="8">
+
+<!-- shared values the bindings use -->
+<meta name="let:vMph" content="smooth((kmh), 12)">
+<meta name="let:vRpm" content="smooth(rpm, 14)">
+<meta name="let:e" content="smooth(engineHp, 8)">
+<meta name="let:l" content="0">
+<meta name="let:engEnd" content="(clamp(e, 0, 120) + 40) / 160">
+<meta name="let:cruise" content="(cruiseKmh)">
+<meta name="let:ev" content="false">
+<meta name="let:burning" content="instL100 > 0 &amp;&amp; !(e &lt;= 1)">
+<meta name="let:nowMpg" content="min(30, instL100)">
+<meta name="let:avgMpg" content="when(avgL100 > 0, avgL100, NaN)">
+<script type="application/json" id="theme-params">
+{ "speedMax": 260, "tachMax": 8000, "evRpm": 300, "tankL": 74, "cool": [50, 130], "tyreLowBar": 2.0,
+  "mpgL100": 282.481, "barGap": 0.0024,
+  "rows": {
+    "ranges":    { "f": "f40w600", "x": 600, "w": 700 },
+    "rangeUnit": { "f": "f20w500", "x": 600, "w": 220 },
+    "n436":      { "f": "f40w600", "x": 700, "w": 560 },
+    "u436":      { "f": "f20w500", "x": 700, "w": 600 },
+    "n618s":     { "f": "f30w600", "x": 700, "w": 520 },
+    "nL":        { "f": "f40w600", "x": 150, "w": 400 },
+    "uL":        { "f": "f20w500", "x": 150, "w": 400 },
+    "nR":        { "f": "f40w600", "x": 1480, "w": 430 },
+    "subL":      { "f": "f20w500", "x": 390, "w": 160 },
+    "subR":      { "f": "f20w500", "x": 1700, "w": 210 }
+  } }
+</script>
+
+<style>
+/* the art's face: the mockup's variable subset (width and weight axes) */
+@font-face { font-family: "ArchivoVF"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; src: url(../perf1/fonts/Archivo-subset-VF.woff2) format("woff2"); }
+/* the changing text's faces: static instances (the atlas page sets a weight, not a width) */
+@font-face { font-family: "Archivo"; font-weight: 600; src: url(../perf1/fonts/Archivo-600-108.woff2) format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 500; src: url(../perf1/fonts/Archivo-500-100.woff2) format("woff2"); }
+:root {
+  --ground: #000000; --disc: #0b0d12; --line: #272b34; --track: #171a20;
+  --ink: #f3f5f8; --ink2: #a6aebb; --ink3: #7f8896; --tick: #5c6473;
+  --calm: #c4d3e6; --limit: #ff3a22; --limit-deep: #8f1418; --map: #0c0e13; --elec: #3d9bff;
+}
+html, body { margin: 0; background: #000; }
+svg { display: block; }
+svg text { font-family: "ArchivoVF", sans-serif; fill: var(--ink); }
+.lab { font-size: 18px; font-weight: 500; letter-spacing: .06em; fill: var(--ink3); font-stretch: 100%; }
+.unit { font-size: 20px; font-weight: 500; fill: var(--ink2); }
+.dialnum { font-size: 25px; font-weight: 500; font-stretch: 104%; fill: var(--tick); text-anchor: middle; }
+.dialnum.on { fill: var(--ink); }
+.dialnum.red { fill: var(--limit); opacity: .75; }
+.scale { font-size: 16px; font-weight: 500; fill: var(--ink3); }
+.sub { font-size: 20px; font-weight: 500; fill: var(--ink2); font-variant-numeric: tabular-nums; }
+/* marked text: the atlases' faces, tabular figures */
+svg text.n { font-family: "Archivo", sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; fill: var(--ink); }
+svg text.u { font-family: "Archivo", sans-serif; font-weight: 500; font-size: 20px; font-variant-numeric: tabular-nums; fill: var(--ink2); }
+</style>
+<style data-design-build>[data-gauge]:not([data-keep]), [data-gauge]:not([data-keep]) *,
+[data-text], [data-text] *,
+[data-leds], [data-leds] *,
+[data-rect], [data-rect] *,
+[data-guide], [data-guide] *,
+[data-sprite], [data-sprite] * { visibility: hidden !important; }</style>
+<!-- generated by tools/design_build.js from design.html: edit the design, not this -->
+</head>
+<body>
+<svg id="cluster" width="1920" height="720" viewBox="0 0 1920 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="16" stroke="#3a6" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <!-- guides (not drawn by the theme): the car's panel (DESIGNS.md): the top 8 px, the cut corners,
+       the warning lights and the gear's plate -->
+  <rect data-guide x="0" y="0" width="1920" height="8" fill="url(#hatch)" opacity="0.5"/>
+  <path data-guide d="M0 0 L325 0 L0 190 Z M1650 0 L1920 0 L1920 200 Z" fill="url(#hatch)" opacity="0.5"/>
+  <g data-guide fill="none" stroke="#c3c" stroke-dasharray="6 6">
+    <rect x="0" y="200" width="120" height="270"/><rect x="560" y="660" width="340" height="60"/>
+    <rect x="1790" y="200" width="130" height="100"/><rect x="1356" y="640" width="116" height="80"/>
+  </g>
+
+  <!-- the map slot, between the dials: the car's own map goes here (a later map integration); its flat ground and frame are art -->
+  <rect x="858" y="337" width="204" height="245" rx="2" style="fill:var(--map);stroke:var(--line);stroke-width:1.5"/>
+<g transform="translate(0 -61)" id="igTyres" fill="none" stroke="#f3f5f8" stroke-width="1.6" stroke-linejoin="round">
+  <text x="960" y="422" text-anchor="middle" style="font-size:18px;fill:#f3f5f8;stroke:none;letter-spacing:0">TYRES · bar / °C</text>
+  <g transform="translate(939 449) scale(0.42 0.75)" stroke-width="2.5">
+    <rect x="1" y="27" width="13" height="43" rx="4" fill="#68717d"/><rect x="86" y="27" width="13" height="43" rx="4" fill="#68717d"/>
+    <rect x="1" y="132" width="13" height="43" rx="4" fill="#68717d"/><rect x="86" y="132" width="13" height="43" rx="4" fill="#68717d"/>
+    <path d="M32 4 Q50 -1 68 4 Q84 9 84 31 L87 60 L87 170 Q87 192 70 197 Q50 201 30 197 Q13 192 13 170 L13 60 L16 31 Q16 9 32 4Z" fill="#121821"/>
+    <path d="M24 59 Q50 47 76 59 L72 82 Q50 76 28 82Z M28 135 Q50 141 72 135 L77 157 Q50 169 23 157Z" fill="#293340"/>
+    <path d="M28 82 V135 M72 82 V135 M26 17 Q50 10 74 17 M25 182 Q50 190 75 182"/>
+  </g>
+  <text class="u" x="900" y="493.25" text-anchor="middle" style="fill:#f3f5f8;stroke:none" data-text="igTyreFL" data-rate="10" data-width="73" data-glyphs="0123456789.-/" data-null="--/--" data-text-expr="(tyres &amp;&amp; tyres[0] &amp;&amp; ok(tyres[0].bar) &amp;&amp; tyres[0].bar &gt;= 0 &amp;&amp; tyres[0].bar &lt; 9.95 ? fmt(tyres[0].bar, 1) : &#x27;--&#x27;) + &#x27;/&#x27; + (tyres &amp;&amp; tyres[0] &amp;&amp; ok(tyres[0].c) &amp;&amp; tyres[0].c &gt;= -99 &amp;&amp; tyres[0].c &lt;= 199 ? fmt(tyres[0].c) : &#x27;--&#x27;)">2.4/35</text>
+  <text class="u" x="1020" y="493.25" text-anchor="middle" style="fill:#f3f5f8;stroke:none" data-text="igTyreFR" data-rate="10" data-width="73" data-glyphs="0123456789.-/" data-null="--/--" data-text-expr="(tyres &amp;&amp; tyres[1] &amp;&amp; ok(tyres[1].bar) &amp;&amp; tyres[1].bar &gt;= 0 &amp;&amp; tyres[1].bar &lt; 9.95 ? fmt(tyres[1].bar, 1) : &#x27;--&#x27;) + &#x27;/&#x27; + (tyres &amp;&amp; tyres[1] &amp;&amp; ok(tyres[1].c) &amp;&amp; tyres[1].c &gt;= -99 &amp;&amp; tyres[1].c &lt;= 199 ? fmt(tyres[1].c) : &#x27;--&#x27;)">2.5/36</text>
+  <text class="u" x="900" y="573.5" text-anchor="middle" style="fill:#f3f5f8;stroke:none" data-text="igTyreRL" data-rate="10" data-width="73" data-glyphs="0123456789.-/" data-null="--/--" data-text-expr="(tyres &amp;&amp; tyres[2] &amp;&amp; ok(tyres[2].bar) &amp;&amp; tyres[2].bar &gt;= 0 &amp;&amp; tyres[2].bar &lt; 9.95 ? fmt(tyres[2].bar, 1) : &#x27;--&#x27;) + &#x27;/&#x27; + (tyres &amp;&amp; tyres[2] &amp;&amp; ok(tyres[2].c) &amp;&amp; tyres[2].c &gt;= -99 &amp;&amp; tyres[2].c &lt;= 199 ? fmt(tyres[2].c) : &#x27;--&#x27;)">2.6/37</text>
+  <text class="u" x="1020" y="573.5" text-anchor="middle" style="fill:#f3f5f8;stroke:none" data-text="igTyreRR" data-rate="10" data-width="73" data-glyphs="0123456789.-/" data-null="--/--" data-text-expr="(tyres &amp;&amp; tyres[3] &amp;&amp; ok(tyres[3].bar) &amp;&amp; tyres[3].bar &gt;= 0 &amp;&amp; tyres[3].bar &lt; 9.95 ? fmt(tyres[3].bar, 1) : &#x27;--&#x27;) + &#x27;/&#x27; + (tyres &amp;&amp; tyres[3] &amp;&amp; ok(tyres[3].c) &amp;&amp; tyres[3].c &gt;= -99 &amp;&amp; tyres[3].c &lt;= 199 ? fmt(tyres[3].c) : &#x27;--&#x27;)">2.7/38</text>
+</g>
+
+  <!-- the static art (dials, scales, labels, tracks, the map area) is drawn by the script below -->
+  <g id="art"></g>
+
+
+  <!-- ===== the dials: one field, the rev counter's a copy of the speedometer's moved 1072 px =====
+       The path runs at r 258 clockwise from -122 to 122 degrees; the scale runs 9 px in from each
+       end. Value arc 6 wide on r 272 (d -17..-11), needle r 234..282, a soft Calm glow 100 px deep
+       (cut at r 190). The field reaches 47 px outward (r 305) for the cruise pointer: the pool's
+       place sets that reach (its strength is 0). -->
+  <path id="speedPath" d="M209.2 524.72 A258 258 0 1 1 646.8 524.72" fill="none" stroke="none"
+        data-gauge="speedDial" data-start="9.006" data-end="9.006" data-maxd="68"
+        data-value="clamp(vMph / P.speedMax)"
+        data-band="-17 -11" data-band-color="C.calm"
+        data-needle="-24 24 4" data-needle-color="C.ink"
+        data-glow="100 135.1 0.44" data-glow-color="rgb(39, 42, 46)"
+        data-pool="10 0 -36" data-look="0 8 1"/>
+  <path id="tachPath" d="M1261.2 524.72 A258 258 0 1 1 1698.8 524.72" fill="none" stroke="none"
+        data-gauge="tachDial" data-reuse="speedDial" data-start="9.006" data-end="9.006" data-maxd="68"
+        data-value="vRpm / P.tachMax"
+        data-band="-17 -11" data-band-color="alpha(C.calm, 0.55)"
+        data-needle="-24 24 4" data-needle-color="C.ink"
+        data-glow="100 135.1 0.44" data-glow-color="rgb(22, 23, 25)"
+        data-look="0 8 1"/>
+  <!-- the cruise set speed: a pointer outside the scale (r 281..303; solid, the mockup's is hollow) -->
+  <path d="M209.2 524.72 A258 258 0 1 1 646.8 524.72" fill="none" stroke="none"
+        data-gauge="cruisePtr" data-reuse="speedDial" data-art="off" data-start="9.006" data-end="9.006"
+        data-show="ok(cruise)" data-value="clamp(cruise / P.speedMax)"
+        data-band="0 0" data-band-color="'transparent'"
+        data-needle="-45 -23 18 1.6" data-needle-color="C.ink"/>
+  <!-- the design's view of a sweep (a guide): the value arc to 70 mph and the needle -->
+  <path data-guide d="M192.44 584 A272 272 0 0 1 305.93 204.93" fill="none" stroke="#c4d3e6" stroke-width="6"/>
+  <line data-guide x1="322.98" y1="238.89" x2="301.44" y2="196" stroke="#f3f5f8" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- ===== top row, at the panel's top edge: time, outside, guidance (the arrow turning right, mirrored for left; distance; road) ===== -->
+  <text class="n" x="536" y="38" text-anchor="end" style="font-size:26px" data-text="clock" data-rate="1"
+        data-text-expr="when(/^\d{1,2}:\d{2}$/.test(clock), clock, '--:--')">20:30</text>
+  <text class="n" x="628" y="38" text-anchor="end" style="font-size:26px;fill:var(--ink2)" data-text="outside" data-rate="1" data-glyphs="−"
+        data-text-expr="when(outsideC &lt; 0, '−' + fmt(-outsideC), fmt(outsideC)) + ' °C'">18 °C</text>
+  
+  
+  
+  
+
+  <!-- ===== the speedometer's centre: the limit sign's number, speed, cruise ===== -->
+  <text class="n" x="428" y="357" text-anchor="middle" style="font-size:24px;fill:var(--ground)" data-text="limit" data-rate="5"
+        data-text-expr="fmt((limitKmh))">70</text>
+  <text class="n" x="428" y="472" text-anchor="middle" style="font-size:136px" data-text="speed"
+        data-text-expr="fmt(vMph)">70</text>
+  <!-- the CRUISE label is art; a disc-coloured cover hides it while cruise is off -->
+  <rect x="344" y="562" width="80" height="22" style="fill:var(--disc)" data-rect="cruiseCover" data-show="!ok(cruise)"/>
+  <text class="n" x="430" y="581" style="font-size:24px" data-text="cruiseSet" data-show="ok(cruise)" data-rate="5"
+        data-text-expr="fmt(cruise)">70</text>
+
+  <!-- ===== the rev counter's centre: EV (art, covered while the engine runs), D and the gear, rpm ===== -->
+  <text class="n" x="1484" y="490" text-anchor="middle" style="font-size:112px" data-text="gearMode" data-glyphs="DMSPRN-"
+        data-text-expr="when(typeof gearMode === 'string' &amp;&amp; /^[DMSPRN]$/.test(gearMode), gearMode, '-')">D</text>
+  <text class="n" x="1532" y="490" style="font-size:40px;fill:var(--ink2)" data-text="gear" data-glyphs="-"
+        data-text-expr="when(!ok(gear), '-', when(gear === 0, ' ', fmt(gear)))">8</text>
+  <text class="n" x="1522" y="544" text-anchor="end" style="font-size:30px" data-text="rpm" data-rate="10" data-show="!ev"
+        data-text-expr="fmt(round(vRpm, 10)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')">1,560</text>
+  <text class="u" x="1530" y="544" data-text="rpmUnit" data-text-expr="'rpm'" data-show="!ev">rpm</text>
+
+  <!-- ===== range split over the drive meter, above the dials ===== -->
+  <!-- rows: the fuel range from 600, the electric range ending at 1286; "mi" 8 px after the fuel range -->
+  <text class="n" x="600" y="130" style="font-size:40px" data-text="ranges" data-width="700" data-text-expr="''" data-rate="2">256</text>
+  <text class="u" x="600" y="130" data-text="rangeUnit" data-width="220" data-text-expr="''" data-glyphs="mik/hL10bar." data-rate="2">km</text>
+  <text class="n" x="952" y="146" text-anchor="middle" style="font-size:88px" data-text="range" data-rate="2"
+        data-text-expr="fmt(round(rangeKm))">256</text>
+  <!-- the meter: -40..120 hp along y 175 (the Sport power bar's field: the needle's place keeps its reach, it draws nothing);
+       the electric fill is the engine's field again -->
+  <path d="M705 198 L1215 198" fill="none" style="stroke:var(--calm)" stroke-width="16"
+        data-gauge="engBar" data-art="off" data-band="-8 8" data-needle="-11 11 0" data-needle-color="'transparent'"
+        data-show="e >= 0.5" data-value="engEnd" data-from="0.25 + P.barGap"/>
+  <path d="M705 198 L1215 198" fill="none" style="stroke:var(--elec)" stroke-width="16"
+        data-gauge="elBar" data-reuse="engBar" data-art="off" data-band="-8 8" data-show="abs(l) >= 0.5"
+        data-value="when(l > 0, (clamp(e, 0, 120) + clamp(l, 0, 120) + 40) / 160, (max(l, -40) + 40) / 160)"
+        data-from="when(l > 0, engEnd, 0.25 - P.barGap)"/>
+
+  <!-- ===== economy | HV battery between the dials (numbers at y 302) ===== -->
+  <text class="n" x="700" y="302" style="font-size:40px" data-text="n436" data-width="560" data-text-expr="''" data-rate="5">52.6</text>
+  <text class="u" x="700" y="302" data-text="u436" data-width="600" data-text-expr="''" data-glyphs="mpg%k/hL10bar." data-rate="5">L/100</text>
+  <g data-leds="nowBar" data-count="64" data-light="3.5 8" data-c0="C.calm" data-off="'transparent'" data-rate="10"
+     data-lit="when(burning, round(clamp(nowMpg / 30) * 64), 0)">
+    <rect x="700" y="316" width="160" height="8" fill="none"/>
+  </g>
+  <rect x="699" y="312" width="3" height="16" style="fill:var(--ink)" data-rect="avgMark" data-rate="5"
+        data-dx="clamp(avgMpg / 30) * 160"/>
+  <text class="n" x="805" y="380" text-anchor="end" style="font-size:24px" data-text="now" data-rate="5" data-glyphs="EV"
+        data-text-expr="when(!ok(instL100), '--', fmt(nowMpg, 1))"
+        data-color="when(burning || !ok(instL100), C.ink, C.elec)">51</text>
+
+  <!-- ===== y 618: electric trip (ending at 770, "mi" is art), arrival (f30); miles to go ===== -->
+  <text class="n" x="700" y="618" style="font-size:30px" data-text="n618s" data-width="520" data-text-expr="''" data-glyphs=":." data-rate="2">9.1</text>
+  <text data-guide class="n" x="1100" y="618" style="font-size:30px">21:01</text>
+  <text class="u" x="1100" y="648" data-text="toGo" data-rate="2" data-glyphs="mitogk/hL10bar."
+        data-text-expr="fmt((destKm)) + ' km to go'">23 km to go</text>
+
+  <!-- ===== under the dials, in the bottom strip (y 664): fuel, trip (their units) | coolant (ending at 1560, "°C" is art), tyres (f40); the sub-lines (y 704) ===== -->
+  <text class="n" x="150" y="628" style="font-size:40px" data-text="nL" data-width="400" data-text-expr="''" data-glyphs="." data-rate="2">38</text>
+  <text class="u" x="150" y="628" data-text="uL" data-width="400" data-text-expr="''" data-glyphs="miLk/h10bar." data-rate="2">L</text>
+  <text class="n" x="1480" y="628" style="font-size:40px" data-text="nR" data-width="430" data-text-expr="''" data-glyphs="OKLW-" data-rate="2">90</text>
+  <!-- the sub-lines: "Average" is art, then the average speed; the tyre line's "/" and "psi" are art -->
+  <text class="u" x="390" y="704" data-text="subL" data-width="160" data-text-expr="''" data-glyphs="mphk/L10bar." data-rate="2">41 km/h</text>
+  <text class="u" x="1700" y="704" data-text="subR" data-width="210" data-text-expr="''" data-rate="2" data-glyphs=".">35 35 38 38</text>
+  <g data-leds="fuelBar" data-count="50" data-light="4 8" data-c0="C.ink" data-off="'transparent'" data-rate="2"
+     data-lit="round(clamp(fuelPct / 100) * 50)">
+    <rect x="150" y="637" width="150" height="8" fill="none"/>
+  </g>
+  <g data-leds="coolBar" data-count="50" data-light="4 8" data-c0="C.ink" data-off="'transparent'" data-rate="2"
+     data-lit="round(clamp((coolantC - P.cool[0]) / (P.cool[1] - P.cool[0])) * 50)">
+    <rect x="1490" y="637" width="150" height="8" fill="none"/>
+  </g>
+</svg>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg', root = document.getElementById('art');
+  var P = JSON.parse(document.getElementById('theme-params').textContent);
+  function css(n) { return 'var(--' + n + ')'; }
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (parent || root).appendChild(e); return e; }
+  function T(x, y, str, cls, anchor, parent) { var t = el('text', { x: x, y: y, 'class': cls || '', 'text-anchor': anchor || 'start' }, parent); t.textContent = str; return t; }
+  function pol(cx, cy, r, a) { var k = a * Math.PI / 180; return [cx + r * Math.sin(k), cy - r * Math.cos(k)]; }
+  function arc(cx, cy, r, a0, a1) { var p = pol(cx, cy, r, a0), q = pol(cx, cy, r, a1);
+    return 'M' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + 'A' + r + ' ' + r + ' 0 ' + ((a1 - a0) > 180 ? 1 : 0) + ' 1 ' + q[0].toFixed(2) + ' ' + q[1].toFixed(2); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ---------- the dials in Calm: track, red zone, ticks, numerals (at rest: 0 lit), the disc ---------- */
+  var A0 = -120, A1 = 120, SX = 428, TX = 1480, CY = 388;
+  function Dial(cx, cy, o) {
+    var ang = function (v) { return A0 + clamp(v / o.max, 0, 1) * (A1 - A0); };
+    el('path', { d: arc(cx, cy, 272, A0, A1), fill: 'none', stroke: css('track'), 'stroke-width': 8 });
+    if (o.redFrom != null) el('path', { d: arc(cx, cy, 272, ang(o.redFrom), A1), fill: 'none', stroke: css('limit-deep'), 'stroke-width': 8 });
+    for (var v = 0; v <= o.max + 1e-6; v += o.minor) {
+      var major = Math.abs(v / o.major - Math.round(v / o.major)) < 1e-6, a = ang(v), red = o.redFrom != null && v >= o.redFrom;
+      var p = pol(cx, cy, 262, a), q = pol(cx, cy, major ? 240 : 251, a);
+      el('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: red ? css('limit-deep') : major && !o.dim ? css('ink2') : css('tick'), 'stroke-width': major ? 3 : 1.5 });
+      if (major) { var c = pol(cx, cy, 205, a); if (cx === SX && v === 160) { c[0] += 13; c[1] -= 13; } T(c[0], c[1] + 9, o.label(v), 'dialnum' + (red ? ' red' : v === 0 ? ' on' : ''), 'middle'); }
+    }
+    el('circle', { cx: cx, cy: cy, r: 158, fill: css('disc'), stroke: css('line'), 'stroke-width': 1.5 });
+  }
+  Dial(SX, CY, { max: P.speedMax, major: 20, minor: 10, label: function (v) { return v; } });
+  Dial(TX, CY, { max: P.tachMax, major: 1000, minor: 250, label: function (v) { return v / 1000; }, redFrom: 7000, dim: 0.55 });
+  /* the speed-limit sign's disc, mph, the cruise label (covered while off) */
+  T(SX, 456, 'km/h', 'unit', 'middle').setAttribute('font-size', 24);
+  /* the EV light (covered while the engine runs) */
+
+  /* ---------- top row: the mode ---------- */
+
+  /* ---------- range split over the drive meter: labels, track, ticks, the ECO band ---------- */
+  var PX0 = 705, PX1 = 1215, PMIN = -40, PMAX = 120, ECO = 60, BY = 198;
+  function px(v) { return PX0 + (clamp(v, PMIN, PMAX) - PMIN) / (PMAX - PMIN) * (PX1 - PX0); }
+  T(428, 26, 'RANGE', 'lab', 'middle');
+  T(524, 98, 'km', 'unit').setAttribute('font-size', 24);
+  el('rect', { x: PX0, y: BY - 8, width: PX1 - PX0, height: 16, rx: 1, fill: css('track') });
+  for (var v = PMIN; v <= PMAX; v += 10) {
+    var maj = v % 40 === 0;
+    el('line', { x1: px(v), y1: BY + 16, x2: px(v), y2: maj ? BY + 24 : BY + 20, stroke: v === 0 ? css('ink') : css('tick'), 'stroke-width': v === 0 ? 2 : 1.5 });
+  }
+  el('line', { x1: px(0), y1: BY - 14, x2: px(0), y2: BY + 16, stroke: css('ink'), 'stroke-width': 2 });
+  el('rect', { x: px(0), y: BY + 12, width: px(ECO) - px(0), height: 3, fill: css('ink2') });
+  T(PX0, BY + 40, 'COAST', 'scale', 'start'); T((px(0) + px(ECO)) / 2, BY + 40, 'ECO', 'scale', 'middle'); T(PX1, BY + 40, 'POWER', 'scale', 'end');
+
+  /* ---------- economy, electric trip | HV battery, arrival ---------- */
+  var LX = 700, RX = 1058, CW = 160, DY = -134;
+  T(LX, 392 + DY, 'AVERAGE', 'lab'); el('rect', { x: LX, y: 450 + DY, width: CW, height: 8, rx: 1, fill: css('track') });
+  T(LX, 482 + DY, '0', 'scale', 'start'); T(LX + CW, 482 + DY, '100', 'scale', 'end');
+  T(LX, 514 + DY, 'NOW', 'lab');
+
+  /* ---------- the map area (its ground is the map slot's rect): corner brackets, label, note ---------- */
+  var MX = 858, MY = 398, MW = 204, MH = 258;
+  [[MX, MY, 1, 1], [MX + MW, MY, -1, 1], [MX, MY + MH, 1, -1], [MX + MW, MY + MH, -1, -1]].forEach(function (c) {
+    el('path', { d: 'M' + c[0] + ' ' + (c[1] + c[3] * 18) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * 18) + ' ' + c[1], fill: 'none', stroke: css('tick'), 'stroke-width': 2 });
+  });
+
+  /* ---------- under the dials, in the bottom strip: fuel, trip | coolant, tyres: labels, bar tracks, scales, the sub-lines' fixed words ---------- */
+  var BT = 637;
+  function track(x) { el('rect', { x: x, y: BT, width: 150, height: 8, rx: 1, fill: css('track') }); }
+  function barScale(x, lo, hi) {
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (k) { el('line', { x1: x + 150 * k, y1: BT + 12, x2: x + 150 * k, y2: k % 0.5 === 0 ? BT + 20 : BT + 17, stroke: css('tick'), 'stroke-width': 1.5 }); });
+    T(x, BT + 40, lo, 'scale', 'start'); T(x + 150, BT + 40, hi, 'scale', 'end');
+  }
+  T(150, 589, 'FUEL', 'lab'); track(150); barScale(150, '0', '1/1');
+  T(390, 589, 'TRIP', 'lab');
+  T(390, 704, 'Average', 'sub');
+  T(1490, 589, 'COOLANT', 'lab'); T(1568, 628, '°C', 'u'); track(1490); barScale(1490, String(P.cool[0]), String(P.cool[1]));
+  el('rect', { x: 1546.2, y: BT + 10, width: 46.9, height: 3, fill: css('ink2') });   /* the normal working range */
+  T(1700, 589, 'TYRES', 'lab');
+  /* "35 35 / 38 38 psi": the numbers are a layer; the slash and "psi" sit where the numbers leave them,
+     measured as the glyph atlas measures (each character's advance rounded) so the two agree */
+  /* after the fonts load (before, the fallback face would be measured) */
+  document.fonts.ready.then(function () {
+    var probe = T(0, -100, '', 'sub');
+    function adv(str) {
+      var w = 0;
+      for (var i = 0; i < str.length; i++) { probe.textContent = str[i] === ' ' ? '\u00a0' : str[i]; w += Math.round(probe.getComputedTextLength()); }
+      return w;
+    }
+    T(1700 + adv('35 35 '), 704, '/', 'sub');
+    T(1700 + adv('35 35 / 38 38 '), 704, 'bar', 'sub');
+    probe.remove();
+  });
+})();
+</script>
+<style>@font-face{font-family:IGDash;src:url(../fonts/BarlowSemiCondensed-600.woff2);font-weight:600}</style><div style="position:fixed;z-index:90;top:476px;left:335px;width:72px;font:600 22px/32px IGDash,sans-serif;letter-spacing:0.6px;text-align:right;color:#c3d0db;white-space:nowrap">0–100</div><div style="position:fixed;z-index:90;top:476px;left:486px;width:34px;font:600 22px/32px IGDash,sans-serif;letter-spacing:0.6px;text-align:left;color:#c3d0db;white-space:nowrap">s</div><div style="position:fixed;z-index:90;top:100px;left:1143px;width:72px;font:600 22px/32px IGDash,sans-serif;letter-spacing:0.6px;text-align:right;color:#c3d0db;white-space:nowrap">BOOST</div><div style="position:fixed;z-index:90;top:100px;left:1294px;width:34px;font:600 22px/32px IGDash,sans-serif;letter-spacing:0.6px;text-align:left;color:#c3d0db;white-space:nowrap">bar</div>
+</body>
+</html>

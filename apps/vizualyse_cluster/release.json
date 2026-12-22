@@ -1,0 +1,24 @@
+{
+  "build": "node tools/build.js",
+  "requires": {
+    "vizualyse-cluster": "0.4.9"
+  },
+  "uninstallable": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "platform": {
+    "app/vehicle_speed": {
+      "version": "1.0.0",
+      "files": {
+        "src/vehicle_speed.js": "vehicle_speed.js"
+      }
+    },
+    "app/touch_mode": {
+      "version": "1.1.0",
+      "files": {
+        "src/touch_mode.js": "touch_mode.js"
+      }
+    }
+  }
+}

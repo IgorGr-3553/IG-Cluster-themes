@@ -1,0 +1,313 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Yousaf Khan
+     perf1 "Performance 1" (Sport): the perf-fable Sport mockup as a design
+     (DESIGNS.md), laid out for the car's panel as measured (DESIGNS.md, "The
+     car's panel"): the two open-bottomed round dials (the same size: round
+     stays round) at (428, 448) and (1500, 448), clear of the warning lights
+     on the left, the parking brake light and the cut top corners; the top
+     row at the panel's top edge (8 px); the power balance wider, above the
+     dials' tops; boost | HV battery between the dials; the car plan over
+     the bottom strip; fuel and range, oil and coolant under the dials, in
+     the strip (the gear's plate and the bottom-left lights left plain).
+     Twelve shift lights, a rev counter whose centre floods red at the shift
+     point, the power balance, boost with its peak, HV and 12 V batteries,
+     tyres on the car plan, fuel, range, oil, coolant.
+     Several readings in one font and baseline share a text layer
+     ("rows", laid out by logic.extra.js). Archivo (OFL): the variable subset
+     for the art, its static instances for the glyph atlases (fonts/).
+     Build: node tools/design_build.js themes/perf1 -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="theme-id" content="perf1">
+<meta name="theme-title" content="Performance 1">
+<meta name="theme-family" content="perf1">
+<meta name="theme-mode" content="sport">
+<meta name="theme-ship" content="true">
+<meta name="theme-bottom" content="720">
+<meta name="ig-factory-strip" content="646">
+<meta name="safe-top" content="8">
+
+<!-- shared values the bindings use -->
+<meta name="let:vMph" content="smooth((kmh), 12)">
+<meta name="let:vRpm" content="smooth(rpm, 18)">
+<meta name="let:e" content="round(smooth(engineHp, 10))">
+<meta name="let:l" content="0">
+<meta name="let:bst" content="max(0, smooth(boostBar, 10))">
+<meta name="let:engEnd" content="(clamp(e, 0, 400) + 100) / 500">
+<meta name="let:cue" content="rpm >= P.shiftRpm">
+<meta name="let:pre" content="rpm >= P.preRpm &amp;&amp; !(throttle &lt;= 0.5)">
+<meta name="let:k0" content="clamp((tyres[0].c - P.tyreCold) / (P.tyreWarm - P.tyreCold))">
+<meta name="let:k1" content="clamp((tyres[1].c - P.tyreCold) / (P.tyreWarm - P.tyreCold))">
+<meta name="let:k2" content="clamp((tyres[2].c - P.tyreCold) / (P.tyreWarm - P.tyreCold))">
+<meta name="let:k3" content="clamp((tyres[3].c - P.tyreCold) / (P.tyreWarm - P.tyreCold))">
+<script type="application/json" id="theme-params">
+{ "shiftRpm": 6400, "lightsFrom": 4600, "preRpm": 5850, "speedMax": 260, "tachMax": 8000,
+  "boostMax": 1.5, "tankL": 74, "oil": [70, 150], "cool": [50, 130], "tyreCold": 20, "tyreWarm": 90, "barGap": 0.0024,
+  "rows": {
+    "pw":     { "f": "f40w600", "x": 600, "w": 700 },
+    "pwUnit": { "f": "f20w500", "x": 600, "w": 220 },
+    "n436":   { "f": "f40w600", "x": 700, "w": 560 },
+    "u436":   { "f": "f20w500", "x": 700, "w": 600 },
+    "psiF":   { "f": "f30w600", "x": 840, "w": 240 },
+    "tempF":  { "f": "f22w600", "x": 840, "w": 240 },
+    "tempR":  { "f": "f22w600", "x": 840, "w": 240 },
+    "n618s":  { "f": "f30w600", "x": 700, "w": 520 },
+    "u618s":  { "f": "f20w500", "x": 700, "w": 560 },
+    "nL":     { "f": "f40w600", "x": 150, "w": 400 },
+    "uL":     { "f": "f20w500", "x": 150, "w": 400 },
+    "nR":     { "f": "f40w600", "x": 1490, "w": 400 },
+    "uR":     { "f": "f20w500", "x": 1490, "w": 410 }
+  } }
+</script>
+
+<style>
+/* the art's face: the mockup's variable subset (width and weight axes) */
+@font-face { font-family: "ArchivoVF"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; src: url(fonts/Archivo-subset-VF.woff2) format("woff2"); }
+/* the changing text's faces: static instances (the atlas page sets a weight, not a width) */
+@font-face { font-family: "Archivo"; font-weight: 600; src: url(fonts/Archivo-600-108.woff2) format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 500; src: url(fonts/Archivo-500-100.woff2) format("woff2"); }
+:root {
+  --ground: #000000; --disc: #0b0d12; --line: #272b34; --track: #171a20;
+  --ink: #f3f5f8; --ink2: #a6aebb; --ink3: #7f8896; --tick: #5c6473;
+  --sport: #ff3a22; --sport-deep: #b9141a; --amber: #ffb224; --elec: #3d9bff;
+}
+html, body { margin: 0; background: #000; }
+svg { display: block; }
+svg text { font-family: "ArchivoVF", sans-serif; fill: var(--ink); }
+.lab { font-size: 18px; font-weight: 500; letter-spacing: .06em; fill: var(--ink3); font-stretch: 100%; }
+.unit { font-size: 20px; font-weight: 500; fill: var(--ink2); }
+.dialnum { font-size: 25px; font-weight: 500; font-stretch: 104%; fill: var(--tick); text-anchor: middle; }
+.dialnum.on { fill: var(--ink); }
+.dialnum.red { fill: var(--sport); }
+.scale { font-size: 16px; font-weight: 500; fill: var(--ink3); }
+/* marked text: the atlases' faces, tabular figures */
+svg text.n { font-family: "Archivo", sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; fill: var(--ink); }
+svg text.u { font-family: "Archivo", sans-serif; font-weight: 500; font-size: 20px; font-variant-numeric: tabular-nums; fill: var(--ink2); }
+.guide { fill: none; stroke: var(--sport); }
+</style>
+</head>
+<body>
+<svg id="cluster" width="1920" height="720" viewBox="0 0 1920 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="16" stroke="#3a6" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <!-- guides (not drawn by the theme): the car's panel (DESIGNS.md): the top 8 px, the cut corners,
+       the warning lights and the gear's plate -->
+  <rect data-guide x="0" y="0" width="1920" height="8" fill="url(#hatch)" opacity="0.5"/>
+  <path data-guide d="M0 0 L325 0 L0 190 Z M1650 0 L1920 0 L1920 200 Z" fill="url(#hatch)" opacity="0.5"/>
+  <g data-guide fill="none" stroke="#c3c" stroke-dasharray="6 6">
+    <rect x="0" y="200" width="120" height="270"/><rect x="560" y="660" width="340" height="60"/>
+    <rect x="1790" y="200" width="130" height="100"/><rect x="1356" y="640" width="116" height="80"/>
+  </g>
+
+  <!-- the static art (dials, scales, labels, tracks, the car) is drawn by the script below -->
+  <g id="art"></g>
+
+  <!-- ===== the dials: one field, the rev counter's a copy of the speedometer's moved 1072 px =====
+       The path runs at r 258 (the swept band's outer edge) clockwise from -122 to 122 degrees
+       (2 degrees past the scale's ends, so the needle at an end shows whole); the scale runs
+       9 px in from each end. Value arc r 268..276 (d -18..-10), needle r 232..284, a glow 100 px
+       deep (cut at r 190, the numerals' inner edge) brightening the tick-grey numerals it passes. -->
+  <path id="speedPath" d="M209.2 524.72 A258 258 0 1 1 646.8 524.72" fill="none" stroke="none"
+        data-gauge="speedDial" data-start="9.006" data-end="9.006" data-maxd="68"
+        data-value="clamp(vMph / P.speedMax)"
+        data-band="-18 -10" data-band-color="C.sport"
+        data-needle="-26 26 7" data-needle-color="#ff9a8a"
+        data-glow="100 180.1 0.35" data-glow-color="rgb(107, 24, 14)"
+        data-pool="18 1.8 0" data-look="0 10 1"/>
+  <path id="tachPath" d="M1281.2 524.72 A258 258 0 1 1 1718.8 524.72" fill="none" stroke="none"
+        data-gauge="tachDial" data-reuse="speedDial" data-start="9.006" data-end="9.006" data-maxd="68"
+        data-value="vRpm / P.tachMax"
+        data-band="-18 -10" data-band-color="C.sport"
+        data-needle="-26 26 7" data-needle-color="#ff9a8a"
+        data-glow="100 180.1 0.35" data-glow-color="rgb(107, 24, 14)"
+        data-pool="18 1.8 0" data-look="0 10 1"/>
+  <!-- the design's view of a sweep (a guide): the value arc to 93 mph and the needle -->
+  <path data-guide d="M192.44 584 A272 272 0 0 1 446.97 176.66" fill="none" stroke="#ff3a22" stroke-width="8"/>
+  <line data-guide x1="444.18" y1="216.57" x2="447.81" y2="164.69" stroke="#ff9a8a" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- the rev counter's centre floods red at the shift point -->
+  <circle cx="1500" cy="388" r="158" style="fill:var(--sport-deep);stroke:var(--line);stroke-width:1.5"
+          data-rect="flood" data-show="cue"/>
+  <!-- the upshift chevron (1466,360)-(1500,330)-(1534,360), 9 wide: two sheared lights, the right half leaning back;
+       amber from just before the shift point, white at it -->
+  <g data-leds="chevron" data-count="2" data-light="13.6 38" data-radius="2" data-halo="1" data-lean="43 20.4 1"
+     data-lit="when(cue || pre, 2, 0)" data-c0="when(cue, C.ink, alpha(C.amber, 0.9))" data-c1="when(cue, C.ink, alpha(C.amber, 0.9))"
+     data-off="'transparent'">
+    <rect x="1455" y="266" width="91" height="38" fill="none"/>
+  </g>
+
+  <!-- ===== top row, at the panel's top edge: time, outside, twelve shift lights (8 amber, 4 red; all red flashing at the shift point) ===== -->
+  <g data-leds="lights" data-count="12" data-light="44 24" data-split="8 8" data-radius="2"
+     data-c0="C.amber" data-c1="C.amber" data-c2="C.sport" data-off="C.track"
+     data-lit="when(ok(rpm), when(cue, 12, floor(clamp((rpm - P.lightsFrom) / (P.shiftRpm - P.lightsFrom)) * 12 + 0.001)), 0)"
+     data-flash="when(cue, when(flash(2.5), 1, 2), 0)">
+    <rect x="648" y="14" width="624" height="24" fill="none"/>
+  </g>
+  <text class="n" x="536" y="38" text-anchor="end" style="font-size:26px" data-text="clock" data-rate="1"
+        data-text-expr="when(/^\d{1,2}:\d{2}$/.test(clock), clock, '--:--')">18:29</text>
+  <text class="n" x="628" y="38" text-anchor="end" style="font-size:26px;fill:var(--ink2)" data-text="outside" data-rate="1" data-glyphs="−"
+        data-text-expr="when(outsideC &lt; 0, '−' + fmt(-outsideC), fmt(outsideC)) + ' °C'">18 °C</text>
+
+  <!-- ===== the rev counter's centre: M, the gear, rpm ===== -->
+  <text class="n" x="1466" y="490" text-anchor="end" style="font-size:40px;fill:var(--ink2)" data-text="gearMode" data-glyphs="MDS"
+        data-text-expr="when(/^[MDS]$/.test(gearMode), gearMode, ' ')" data-color="when(cue, C.ink, C.ink2)">M</text>
+  <text class="n" x="1518" y="490" text-anchor="middle" style="font-size:144px" data-text="gear" data-glyphs="N-"
+        data-text-expr="when(!ok(gear), '-', when(gear === 0, 'N', fmt(gear)))">4</text>
+  <text class="n" x="1522" y="544" text-anchor="end" style="font-size:30px" data-text="rpm" data-rate="10"
+        data-text-expr="fmt(round(vRpm, 10)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')">5,240</text>
+  <text class="u" x="1530" y="544" data-text="rpmUnit" data-text-expr="'rpm'" data-color="when(cue, C.ink, C.ink2)">rpm</text>
+
+  <!-- the speedometer's centre -->
+  <text class="n" x="428" y="472" text-anchor="middle" style="font-size:136px" data-text="speed"
+        data-text-expr="fmt(vMph)">93</text>
+
+  <!-- ===== power balance, above the dials: figures, then the bar (engine right of zero, electric stacked on it, regen left of zero) ===== -->
+  <text class="n" x="960" y="146" text-anchor="middle" style="font-size:88px" data-text="sys" data-rate="10" data-glyphs="−"
+        data-text-expr="when(e + l &lt; 0, '−' + fmt(-(e + l)), fmt(e + l))">386</text>
+  <!-- rows: the engine figure from 600, the electric one ending at 1288 (signed); "hp" 8 px after the engine's -->
+  <text class="n" x="600" y="130" style="font-size:40px" data-text="pw" data-width="700" data-text-expr="''" data-glyphs="+−">281</text>
+  <text data-guide class="n" x="1288" y="130" text-anchor="end" style="font-size:40px">+105</text>
+  <text class="u" x="600" y="130" data-text="pwUnit" data-width="220" data-text-expr="''" data-glyphs="hp">hp</text>
+  <!-- the bar: one field along y 175; the electric fill is the engine's field again (a copy, not moved) -->
+  <path d="M705 198 L1215 198" fill="none" style="stroke:var(--sport)" stroke-width="22"
+        data-gauge="engBar" data-art="off" data-band="-11 11" data-show="e >= 1"
+        data-value="engEnd" data-from="0.2 + P.barGap"/>
+  <path d="M705 198 L1215 198" fill="none" style="stroke:var(--elec)" stroke-width="22"
+        data-gauge="elBar" data-reuse="engBar" data-art="off" data-band="-11 11" data-show="abs(l) >= 1"
+        data-value="when(l > 0, (clamp(e, 0, 400) + clamp(l, 0, 400) + 100) / 500, (max(l, -100) + 100) / 500)"
+        data-from="when(l > 0, engEnd, 0.2 - P.barGap)"/>
+
+  <!-- ===== boost | HV battery between the dials (numbers at y 302) ===== -->
+  <text class="n" x="700" y="302" style="font-size:40px" data-text="n436" data-width="560" data-text-expr="''">1.23</text>
+  <text class="u" x="700" y="302" data-text="u436" data-width="600" data-text-expr="''" data-glyphs="bar%">bar</text>
+  <g data-leds="boostBar" data-count="64" data-light="3.5 8" data-c0="C.sport" data-off="'transparent'"
+     data-lit="round(clamp(bst / P.boostMax) * 64)">
+    <rect x="700" y="316" width="160" height="8" fill="none"/>
+  </g>
+  <!-- the peak of the pull (logic.extra.js keeps it and moves the mark) -->
+  <rect x="699" y="312" width="3" height="16" style="fill:var(--ink)" data-rect="peakMark" data-dx="0"/>
+  <text class="n" x="805" y="380" text-anchor="end" style="font-size:22px" data-text="peak" data-text-expr="'--'" data-glyphs="0123456789.">1.35</text>
+
+  <!-- ===== tyres on the car plan: pressure (psi) over temperature, the block cold grey to warm white ===== -->
+  <text class="n" x="840" y="372" style="font-size:30px" data-text="psiF" data-width="240" data-text-expr="''" data-rate="10" data-glyphs=".">35</text>
+  <text class="n" x="840" y="398" style="font-size:22px;fill:var(--ink2)" data-text="tempF" data-width="240" data-text-expr="''" data-rate="10">37</text>
+  <text class="n" x="840" y="574" style="font-size:22px;fill:var(--ink2)" data-text="tempR" data-width="240" data-text-expr="''" data-rate="10">40</text>
+  <g data-leds="tyresF" data-count="2" data-light="14 50" data-split="1 2" data-radius="4" data-lean="0 84 0" data-off="'transparent'"
+     data-lit="2" data-rate="10"
+     data-c0="rgb(92 + 151 * when(ok(k0), k0, 0), 100 + 145 * when(ok(k0), k0, 0), 115 + 133 * when(ok(k0), k0, 0))"
+     data-c1="rgb(92 + 151 * when(ok(k1), k1, 0), 100 + 145 * when(ok(k1), k1, 0), 115 + 133 * when(ok(k1), k1, 0))">
+    <rect x="904" y="350" width="112" height="50" fill="none"/>
+  </g>
+  <g data-leds="tyresR" data-count="2" data-light="14 50" data-split="1 2" data-radius="4" data-lean="0 84 0" data-off="'transparent'"
+     data-lit="2" data-rate="10"
+     data-c0="rgb(92 + 151 * when(ok(k2), k2, 0), 100 + 145 * when(ok(k2), k2, 0), 115 + 133 * when(ok(k2), k2, 0))"
+     data-c1="rgb(92 + 151 * when(ok(k3), k3, 0), 100 + 145 * when(ok(k3), k3, 0), 115 + 133 * when(ok(k3), k3, 0))">
+    <rect x="904" y="518" width="112" height="50" fill="none"/>
+  </g>
+
+  <!-- ===== the row at y 618: 12 V, rear pressures, electric range (f30) and their units ===== -->
+  <text class="n" x="700" y="554" style="font-size:30px" data-text="n618s" data-width="520" data-text-expr="''" data-rate="10">14.3</text>
+  
+
+  <!-- ===== under the dials, in the bottom strip (y 664): fuel, range | oil, coolant (f40) and their units ===== -->
+  <text class="n" x="150" y="628" style="font-size:40px" data-text="nL" data-width="400" data-text-expr="''" data-rate="10">38</text>
+  <text class="u" x="150" y="628" data-text="uL" data-width="400" data-text-expr="''" data-glyphs="miLk/h10bar." data-rate="10">km</text>
+  <text class="n" x="1490" y="628" style="font-size:40px" data-text="nR" data-width="400" data-text-expr="''" data-rate="10">96</text>
+  <text class="u" x="1490" y="628" data-text="uR" data-width="410" data-text-expr="''" data-glyphs="°C" data-rate="10">°C</text>
+  <g data-leds="fuelBar" data-count="50" data-light="4 8" data-c0="C.ink" data-off="'transparent'" data-rate="10"
+     data-lit="round(clamp(fuelPct / 100) * 50)">
+    <rect x="150" y="637" width="150" height="8" fill="none"/>
+  </g>
+  <g data-leds="oilBar" data-count="50" data-light="4 8" data-c0="C.ink" data-off="'transparent'" data-rate="10"
+     data-lit="round(clamp((oilC - P.oil[0]) / (P.oil[1] - P.oil[0])) * 50)">
+    <rect x="1490" y="637" width="150" height="8" fill="none"/>
+  </g>
+  <g data-leds="coolBar" data-count="50" data-light="4 8" data-c0="C.ink" data-off="'transparent'" data-rate="10"
+     data-lit="round(clamp((coolantC - P.cool[0]) / (P.cool[1] - P.cool[0])) * 50)">
+    <rect x="1700" y="637" width="150" height="8" fill="none"/>
+  </g>
+</svg>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg', root = document.getElementById('art');
+  var P = JSON.parse(document.getElementById('theme-params').textContent);
+  function css(n) { return 'var(--' + n + ')'; }
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (parent || root).appendChild(e); return e; }
+  function T(x, y, str, cls, anchor, parent) { var t = el('text', { x: x, y: y, 'class': cls || '', 'text-anchor': anchor || 'start' }, parent); t.textContent = str; return t; }
+  function pol(cx, cy, r, a) { var k = a * Math.PI / 180; return [cx + r * Math.sin(k), cy - r * Math.cos(k)]; }
+  function arc(cx, cy, r, a0, a1) { var p = pol(cx, cy, r, a0), q = pol(cx, cy, r, a1);
+    return 'M' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + 'A' + r + ' ' + r + ' 0 ' + ((a1 - a0) > 180 ? 1 : 0) + ' 1 ' + q[0].toFixed(2) + ' ' + q[1].toFixed(2); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ---------- the dials: track, red zone, ticks, numerals (at rest: 0 lit), the shift mark, the disc ---------- */
+  var A0 = -120, A1 = 120, SX = 428, TX = 1500, CY = 388;
+  function Dial(cx, cy, o) {
+    var ang = function (v) { return A0 + clamp(v / o.max, 0, 1) * (A1 - A0); };
+    el('path', { d: arc(cx, cy, 272, A0, A1), fill: 'none', stroke: css('track'), 'stroke-width': 8 });
+    if (o.redFrom != null) el('path', { d: arc(cx, cy, 278, ang(o.redFrom), A1), fill: 'none', stroke: css('sport-deep'), 'stroke-width': 20 });
+    for (var v = 0; v <= o.max + 1e-6; v += o.minor) {
+      var major = Math.abs(v / o.major - Math.round(v / o.major)) < 1e-6, a = ang(v), red = o.redFrom != null && v >= o.redFrom;
+      var p = pol(cx, cy, 262, a), q = pol(cx, cy, major ? 240 : 251, a);
+      el('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: red ? css('sport') : major ? css('ink') : css('tick'), 'stroke-width': major ? 3 : 1.5 });
+      if (major) { var c = pol(cx, cy, 205, a); if (cx === SX && v === 160) { c[0] += 13; c[1] -= 13; } T(c[0], c[1] + 9, o.label(v), 'dialnum' + (red ? ' red' : v === 0 ? ' on' : ''), 'middle'); }
+    }
+    if (o.mark != null) el('path', { d: 'M0 -264 L-9 -292 L9 -292 Z', fill: css('amber'), transform: 'translate(' + cx + ' ' + cy + ') rotate(' + ang(o.mark) + ')' });
+    el('circle', { cx: cx, cy: cy, r: 158, fill: css('disc'), stroke: css('line'), 'stroke-width': 1.5 });
+  }
+  Dial(SX, CY, { max: P.speedMax, major: 20, minor: 10, label: function (v) { return v; } });
+  Dial(TX, CY, { max: P.tachMax, major: 1000, minor: 250, label: function (v) { return v / 1000; }, redFrom: 7000, mark: P.shiftRpm });
+  T(SX, 456, 'km/h', 'unit', 'middle').setAttribute('font-size', 24);
+
+  /* ---------- top row: the unlit lights, the mode and the shift point ---------- */
+
+  /* ---------- power balance: labels, the bar's track, scale and zero line ---------- */
+  var PX0 = 705, PX1 = 1215, PMIN = -100, PMAX = 400, BY = 198;
+  function px(v) { return PX0 + (clamp(v, PMIN, PMAX) - PMIN) / (PMAX - PMIN) * (PX1 - PX0); }
+  T(428, 26, 'SYSTEM POWER', 'lab', 'middle');
+  T(524, 98, 'hp', 'unit').setAttribute('font-size', 24);
+  el('rect', { x: PX0, y: BY - 11, width: PX1 - PX0, height: 22, rx: 1, fill: css('track') });
+  for (var v = PMIN; v <= PMAX; v += 50) {
+    var maj = v % 100 === 0;
+    el('line', { x1: px(v), y1: BY + 17, x2: px(v), y2: maj ? BY + 25 : BY + 21, stroke: v === 0 ? css('ink') : css('tick'), 'stroke-width': v === 0 ? 2 : 1.5 });
+    if (maj) T(px(v), BY + 40, v < 0 ? '−' + (-v) : String(v), 'scale', 'middle');
+  }
+  el('line', { x1: px(0), y1: BY - 17, x2: px(0), y2: BY + 17, stroke: css('ink'), 'stroke-width': 2 });
+
+  /* ---------- boost, 12 V | HV battery, electric range ---------- */
+  var LX = 700, RX = 1058, CW = 160, DY = -134;
+  T(LX, 392 + DY, 'BOOST', 'lab'); el('rect', { x: LX, y: 450 + DY, width: CW, height: 8, rx: 1, fill: css('track') });
+  T(LX, 482 + DY, '0', 'scale', 'start'); T(LX + CW, 482 + DY, '1.5', 'scale', 'end');
+  T(LX, 514 + DY, 'PEAK', 'lab');
+
+  /* ---------- the car seen from above (the mockup's, 74 px lower); its tyres are layers ---------- */
+  var car = el('g', { fill: 'none', stroke: css('tick'), 'stroke-width': 2, 'stroke-linejoin': 'round', transform: 'translate(0 10)' });
+  el('path', { d: 'M930 330 Q960 318 990 330 Q1004 338 1004 364 L1004 536 Q1004 560 990 566 Q960 574 930 566 Q916 560 916 536 L916 364 Q916 338 930 330 Z', fill: '#0c0e13' }, car);
+  el('path', { d: 'M928 404 Q960 392 992 404 L986 436 Q960 430 934 436 Z' }, car);
+  el('path', { d: 'M934 500 Q960 506 986 500 L990 524 Q960 532 930 524 Z' }, car);
+  el('path', { d: 'M934 436 L934 500 M986 436 L986 500', 'stroke-width': 1.5 }, car);
+  el('path', { d: 'M926 340 Q934 334 944 333 M994 340 Q986 334 976 333', stroke: css('ink2') }, car);
+  T(960, 327, 'BAR', 'lab', 'middle').style.fill = css('ink'); T(960, 345, '°C', 'lab', 'middle').style.fill = css('ink2');
+
+  /* ---------- under the dials, in the bottom strip: fuel, range | oil, coolant: labels, bar tracks, scales ---------- */
+  var BT = 637;
+  function track(x) { el('rect', { x: x, y: BT, width: 150, height: 8, rx: 1, fill: css('track') }); }
+  function barScale(x, lo, hi) {
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (k) { el('line', { x1: x + 150 * k, y1: BT + 12, x2: x + 150 * k, y2: k % 0.5 === 0 ? BT + 20 : BT + 17, stroke: css('tick'), 'stroke-width': 1.5 }); });
+    T(x, BT + 40, lo, 'scale', 'start'); T(x + 150, BT + 40, hi, 'scale', 'end');
+  }
+  T(150, 589, 'FUEL', 'lab'); track(150); barScale(150, '0', '1/1');
+  T(390, 589, 'RANGE', 'lab');
+  T(1490, 589, 'OIL', 'lab'); track(1490); barScale(1490, String(P.oil[0]), String(P.oil[1]));
+  T(1700, 589, 'COOLANT', 'lab'); track(1700); barScale(1700, String(P.cool[0]), String(P.cool[1]));
+  /* the normal working range, marked under each bar */
+  el('rect', { x: 1527.5, y: BT + 10, width: 56.2, height: 3, fill: css('ink2') }); el('rect', { x: 1756.2, y: BT + 10, width: 46.9, height: 3, fill: css('ink2') });
+})();
+</script>
+</body>
+</html>

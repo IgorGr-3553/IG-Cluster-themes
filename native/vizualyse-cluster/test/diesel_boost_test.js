@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+'use strict';
+const fs=require('fs'), path=require('path'), assert=require('assert'), zlib=require('zlib');
+const core=require('../src/theme_core'), dash=require('../tools/diesel_layout');
+const { sprint }=require('../../../apps/vizualyse_cluster/src/vehicle_signals');
+const run={};
+assert.strictEqual(sprint(run,30,0),null);
+sprint(run,0,1);
+assert.strictEqual(sprint(run,2,1.1),0);
+for(let i=1;i<=50;i++) sprint(run,2+2*i,1.1+i/10);
+assert.strictEqual(run.result,4.9);
+assert.strictEqual(sprint(run,0,8),4.9);
+assert.strictEqual(sprint(run,2,9),0);
+assert.strictEqual(sprint(run,10,10),null);
+assert.strictEqual(sprint(run,null,11),null);
+const output={};
+dash.applyReadouts({},output);
+assert.strictEqual(output.igSprint.text,'--');
+assert.strictEqual(output.igBoost.text,'--');
+dash.applyReadouts({boostBar:1.26,sprintSec:4.7},output);
+assert.strictEqual(output.igBoost.text,'1.3');
+assert.strictEqual(output.igSprint.text,'4.7');
+assert.deepStrictEqual(core.PANEL.notice,[696,588,528,132]);
+assert.strictEqual(Object.keys(dash.layout).length,16);
+for(const id of Object.keys(dash.layout)){
+    const dir=path.join(__dirname,'../themes',id);
+    const read=n=>fs.existsSync(path.join(dir,n))?fs.readFileSync(path.join(dir,n),'utf8'):'';
+    const src=(read('design.html')+read('logic.extra.js')).replace(/<!--[\s\S]*?-->/g,'');
+    assert(!/M0 3h26v16H0zM26|\b(socPct|evRangeKm|evTripKm|elecHp|volts12)\b|>\s*(electric|charge|battery|electric share|on electric)\s*</i.test(src),id+' EV');
+    assert(dash.art(id).includes('0–100'),id);
+    assert(src.includes('boostBar')||dash.layout[id].length===2,id+' boost');
+    if(process.argv.includes('--source-only')) continue;
+    const base=path.join(dir,'../built');
+    const theme=require(path.join(base,id+'.theme.json'));
+    const logic=require(path.join(base,id+'.logic.js'));
+    const out=logic.update({source:'car',sprintSec:4.7,boostBar:1.2},{params:theme.params,fonts:theme.fonts,core,state:{},t:0,dt:0.04});
+    assert.strictEqual(out.igSprint.text,'4.7',id);
+    if(dash.layout[id].length===2) assert.strictEqual(out.igBoost.text,'1.2',id);
+    const a=theme.assets.art;
+    const rgba=require('../tools/tiles').untile({w:a.w,h:a.h,T:a.tile,rgba:zlib.gunzipSync(fs.readFileSync(path.join(base,a.file)))},1920,646);
+    for(let y=588;y<646;y++) for(let x=696;x<1224;x++) if(rgba[(1920*y+x)*4+3]) throw Error(id+' opaque at '+x+','+y);
+}
+console.log('ok 16 designs / sprint / boost'+(process.argv.includes('--source-only')?' (source)':' / transparent window'));

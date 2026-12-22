@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IG Cluster G05 · 0.4.9</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0e14;color:#edf2f8;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1450px;margin:auto;padding:28px clamp(14px,4vw,70px)}header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1{font-size:clamp(23px,3vw,34px);line-height:1.2;font-weight:650;margin:0}small,.dim{color:#a6b6c8}small{font-size:13px;font-weight:600;letter-spacing:1px}button,label{cursor:pointer;color:inherit}button{border:1px solid #344256;background:#161d27;border-radius:8px;font:inherit;padding:8px 14px}button[aria-pressed=true]{color:#fff;background:#22426a;border-color:#629ddb}button:hover{border-color:#9bb2d0}button:focus-visible,input:focus-visible{outline:2px solid #8fccff;outline-offset:3px}input{width:17px;height:17px;accent-color:#7bb5fc}nav,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}nav{margin:18px 0 12px}.bar{justify-content:space-between;margin:12px 0 22px}.controls{display:flex;gap:8px 18px;flex-wrap:wrap}label{display:flex;align-items:center;gap:5px;font-size:15px}#panel{position:relative;overflow:hidden;border:1px solid #313d4d;border-radius:16px;background:#000}#panel img, #panel svg{width:100%;display:block}#panel svg{position:absolute;inset:0;height:100%}.dim{margin:10px 0;font-size:15px}.note{font-size:14px;color:#acc0d7;margin-top:8px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{width:100%;padding:0 0 9px;overflow:hidden;text-align:left;background:#101721;border-radius:11px}.card img{width:100%;display:block;margin-bottom:8px}.card span{padding:0 10px;font-size:14px}h2{font-size:18px;margin:26px 0 12px}#mode{color:#95cbff;font-weight:600}#panel [hidden]{display:none}@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.bar{gap:12px}main{padding-top:18px}button{padding:7px 10px}}@media(max-width:450px){.grid{gap:8px}.card span{font-size:12px}}
+
+:root{color-scheme:dark}body{background:#090c10}main{max-width:1536px}header{border-bottom:1px solid #29313b;padding-bottom:15px}header h1{letter-spacing:-.04em}header small{color:#8fabc9}
+#scroll{overflow:auto;scrollbar-color:#506480 #0a0e14;border-radius:15px}
+#panel{aspect-ratio:1920/720;width:100%;border:0;outline:1px solid #29313b;outline-offset:-1px}
+#panel img{height:100%}#panel.native{width:1920px}#panel.native img{width:1920px;height:720px}
+#mode{font-size:18px;font-weight:600;margin-inline:auto;white-space:nowrap}nav button{line-height:24px}
+#full{font-size:14px;min-width:66px;color:#dfeafa}.card{position:relative;padding-bottom:11px}
+.card img{margin-bottom:9px}.card svg{position:absolute;inset:0;width:100%;aspect-ratio:1920/720;pointer-events:none}
+.card span{display:block;color:#cad3df}.card[aria-pressed=true]{border-color:#77b7ff;box-shadow:0 0 0 1px #77b7ff}.card[aria-pressed=true] span{color:white}
+[hidden]{display:none!important}.note{max-width:1000px}#areas{accent-color:#eab35d}
+#acc,#steer{accent-color:#7fe43f}
+@media(max-width:650px){nav{gap:6px}#mode{order:6;width:100%;margin:4px 0 0;font-size:16px}
+nav button{padding:6px 10px;font-size:14px}#full{min-width:50px}nav #spacer{flex:1}
+.controls label{font-size:13px}.controls{gap:6px 10px}.bar{margin-bottom:12px}
+header{gap:6px}header small{font-size:11px}.dim{font-size:14px}
+.card span{font-size:12px;padding:0 6px}.grid{gap:8px}}
+</style></head>
+<body><main>
+<header><h1>IG Cluster <span class="dim" style="font-size:inherit">G05</span></h1><small>0.4.9   /   1920 × 720</small></header>
+<p class="dim">На стенде можно отдельно включить машинку со спидометром и руль со стрелкой. В автомобиле оба индикатора выводит BMW.</p>
+<nav><button id="comfort">Comfort</button><button id="sport">Sport</button><span id="spacer"></span><span id="mode"></span><button id="full" aria-pressed="false" title="Один пиксель панели на один пиксель страницы">1 : 1</button><button aria-label="Предыдущая тема" id="prev">←</button><button aria-label="Следующая тема" id="next">→</button></nav>
+<div id="scroll"><section id="panel" aria-label="Выбранная приборка">
+<img id="hero" alt="Панель приборов">
+<svg viewBox="0 0 1920 720" aria-hidden="true">
+<g id="demo">
+<rect id="baseAssist" fill="#020406" rx="8"/>
+<g id="assist" fill="#68e825">
+<g id="car">
+<path d="M6 24 11 11Q12 7 18 7H36Q41 7 43 12L47 24 51 24V28H47L46 37H41V29H12V39H7L6 28H2V24ZM14 20H39L36 12H18Z" fill-rule="evenodd"/>
+<path d="M12 32H33L29 37H12ZM10 40H27L26 44H10Z" opacity=".8"/>
+<path d="M34 53A19 19 0 0 1 66 36M34 52H41M52 52L46 39" stroke="#68e825" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="52" cy="52" r="3"/>
+</g>
+<g id="wheel">
+<path d="M74 30 88 20V40Z"/>
+<circle cx="122" cy="30" r="26" fill="none" stroke="#68e825" stroke-width="5"/>
+<path d="M96 27 109 26Q122 16 135 26L148 27V33L136 34Q129 38 127 54H117Q115 38 108 34L96 33Z"/>
+<circle cx="122" cy="30" r="4" fill="none" stroke="#378d23" stroke-width="1.7"/>
+</g>
+</g>
+<g id="sign"><circle r="38" fill="#f3f5f7" stroke="#e83536" stroke-width="8"/><text y="15" font-size="46" font-weight="750" text-anchor="middle" fill="#141820">60</text></g>
+</g>
+<g id="guide" hidden stroke-width="2" fill="none" stroke-dasharray="9 6">
+<path d="M650 1 C669 1 691 156 711 156 H1209 C1229 156 1251 1 1270 1" stroke="#e9b65f"/>
+<path d="M696 588H1224V719H696Z M1356 640H1472V719H1356Z M560 660H696V719H560Z" stroke="#6fc5ff"/>
+<circle id="sliOutline" stroke="#6fc5ff"/><rect id="accOutline" stroke="#6fc5ff"/>
+</g>
+</svg></section></div>
+<div class="bar"><div class="controls">
+<label><input type="checkbox" checked id="acc">Адаптивный круиз</label>
+<label><input type="checkbox" checked id="steer">Руль со стрелкой</label>
+<label><input type="checkbox" checked id="sli">Ограничение 60</label>
+<label><input type="checkbox" id="areas">Границы окон</label>
+</div><small>ДЕМО · 16 ВАРИАНТОВ</small></div>
+<p class="note">«Границы окон» покажут золотым контур камеры, голубым — штатные поля BMW. Штриховка обозначает прозрачные участки. Расположение значков на конкретном автомобиле требует проверки.</p>
+<h2>Все варианты</h2><section class="grid" id="grid"></section>
+<script>
+const data={"cfg":{"acc":[366,211,180,65],"limit":[544,622,49],"utcOffsetMinutes":180},"images":{"g20i1c":"previews/g20i1c.png","g20i1":"previews/g20i1.png","g20i2c":"previews/g20i2c.png","g20i2":"previews/g20i2.png","lci1c":"previews/lci1c.png","lci1":"previews/lci1.png","lci2c":"previews/lci2c.png","lci2":"previews/lci2.png","perf1c":"previews/perf1c.png","perf1":"previews/perf1.png","perf2c":"previews/perf2c.png","perf2":"previews/perf2.png","tri1c":"previews/tri1c.png","tri1":"previews/tri1.png","tri2c":"previews/tri2c.png","tri2":"previews/tri2.png"},"pairs":{"g20i1":"G20 · 1","g20i2":"G20 · 2","lci1":"LCI · 1","lci2":"LCI · 2","perf1":"Performance · 1","perf2":"Performance · 2","tri1":"Trio · 1","tri2":"Trio · 2"}};
+const $=id=>document.getElementById(id);
+const {cfg,images,pairs}=data,ids=Object.keys(pairs),[ax,ay,aw,ah]=cfg.acc,[cx,cy,r]=cfg.limit;
+function attrs(el,k){for(const [a,b] of Object.entries(k))el.setAttribute(a,b)}
+attrs($('sliOutline'),{cx,cy,r});attrs($('accOutline'),{x:ax,y:ay,width:aw,height:ah});
+attrs($('baseAssist'),{x:ax,y:ay,width:aw,height:ah});
+const s=Math.min(1.13,aw/154,ah/58);
+attrs($('assist'),{transform:'translate('+(ax+aw/2-s*76)+' '+(ay+ah/2-s*30)+') scale('+s+')'});
+attrs($('sign'),{transform:'translate('+cx+' '+cy+') scale('+Math.min(1,(r-2)/42)+')'});
+for(const [button,layer] of [['acc','car'],['steer','wheel'],['sli','sign'],['areas','guide']]){
+  const update=()=>{
+    $(layer).toggleAttribute('hidden',!$(button).checked);
+    if(layer!=='guide')for(const el of document.querySelectorAll('.mini-'+layer))el.toggleAttribute('hidden',!$(button).checked);
+  };
+  $(button).onchange=update;update();
+}
+$('full').onclick=()=>{
+ const full=$('panel').classList.toggle('native');
+ attrs($('full'),{'aria-pressed':full});$('full').textContent=full?'Вписать':'1 : 1';
+ $('scroll').scrollLeft=full?Math.max(0,456-$('scroll').clientWidth/2):0;
+};
+let index=0, comfort=true;
+function pick(i,c){
+  index=(i+ids.length)%ids.length;comfort=c;
+  const key=ids[index]+(comfort?'c':'');
+  $('mode').textContent=pairs[ids[index]];
+  $('hero').src=images[key]; $('hero').alt=$('mode').textContent+(comfort?' Comfort':' Sport');
+  $('sport').setAttribute('aria-pressed',!comfort);$('comfort').setAttribute('aria-pressed',comfort);
+  for(const item of $('grid').children)item.setAttribute('aria-pressed',item.dataset.key===key);
+}
+ids.forEach((name,i)=>[true,false].forEach(c=>{
+ const item=document.createElement('button'), img=new Image(), span=document.createElement('span');
+ item.className='card';item.dataset.key=name+(c?'c':'');img.src=images[item.dataset.key];img.alt='';
+ span.textContent=pairs[name]+(c?' · Comfort':' · Sport');
+ const preview=$('panel').querySelector('svg').cloneNode(true);
+ preview.querySelector('#guide').remove();
+ for(const group of preview.querySelectorAll('[id]')){group.setAttribute('class','mini-'+group.id);group.removeAttribute('id');}
+ item.append(img,preview,span);item.onclick=()=>{pick(i,c);$('hero').scrollIntoView({block:'center'});};
+ $('grid').appendChild(item);
+}));
+$('prev').onclick=()=>pick(index-1,comfort);$('next').onclick=()=>pick(index+1,comfort);
+$('comfort').onclick=()=>pick(index,true);$('sport').onclick=()=>pick(index,false);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pick(index+1,comfort);if(e.key==='ArrowLeft')pick(index-1,comfort);});
+pick(0,true);
+</script></main></body></html>
